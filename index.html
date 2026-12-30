@@ -24,7 +24,7 @@
 
     :root {
       --app-height: 100dvh;
-      --sidebar-width: 256px;
+      --sidebar-width: 268px;
       --editor-font-size: 16px;
       --editor-line-height: 1.92;
       --column-width: 640px;
@@ -35,7 +35,7 @@
     }
 
     /* =========================================================
-       REFINED PALETTES (Default: Concept B — macOS Terminal Dark)
+       PALETTES (Default: Concept B — macOS Terminal Dark)
        ========================================================= */
     body[data-theme="terminal"] {
       --bg: #0B0D0F;
@@ -58,6 +58,7 @@
       --selection: rgba(74, 222, 128, 0.24);
       --hover: rgba(255, 255, 255, 0.055);
       --danger: #F87171;
+      --warn: #FBBF24;
       --shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
     }
 
@@ -82,6 +83,7 @@
       --selection: rgba(232, 168, 72, 0.24);
       --hover: rgba(255, 236, 200, 0.055);
       --danger: #F87171;
+      --warn: #FBBF24;
       --shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
     }
 
@@ -106,11 +108,12 @@
       --selection: rgba(200, 75, 49, 0.18);
       --hover: rgba(31, 30, 27, 0.05);
       --danger: #DC2626;
+      --warn: #D97706;
       --shadow: 0 16px 40px rgba(31, 30, 27, 0.14);
     }
 
     /* =========================================================
-       FONTS (Apple Terminal + Korean Dot/Mono Webfonts)
+       FONTS
        ========================================================= */
     body[data-font="galmuri"] { --editor-font: "Galmuri11", "D2Coding", "Monaco", monospace; }
     body[data-font="dunggeunmo"] { --editor-font: "DungGeunMo", "D2Coding", "Monaco", monospace; }
@@ -148,9 +151,7 @@
       padding-right: var(--safe-right);
     }
 
-    /* =========================================================
-       GHOST CHROME (Auto-dims chrome while actively typing)
-       ========================================================= */
+    /* Ghost Chrome */
     .topbar, .statusbar {
       transition: opacity 0.45s ease, background 0.2s ease, border-color 0.2s ease;
     }
@@ -195,7 +196,7 @@
     .app-root.zen-on .zen-exit-btn { display: inline-flex; }
 
     /* =========================================================
-       MINIMAL CALM TOPBAR
+       TOPBAR
        ========================================================= */
     .topbar {
       padding-top: var(--safe-top);
@@ -213,7 +214,6 @@
       position: relative;
       z-index: 20;
     }
-
     .tb-left, .tb-right {
       display: flex;
       align-items: center;
@@ -237,16 +237,8 @@
       transition: background 0.14s, color 0.14s;
     }
     .brand-path:hover { background: var(--hover); color: var(--fg); }
-    .prompt-glyph {
-      color: var(--accent);
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    #topFilePath {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .prompt-glyph { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+    #topFilePath { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .t-btn {
       border: 1px solid transparent;
@@ -265,40 +257,20 @@
       white-space: nowrap;
       transition: background 0.14s, color 0.14s, border-color 0.14s;
     }
-    .t-btn:hover, .t-btn:active {
-      background: var(--hover);
-      color: var(--fg);
-    }
-    .t-btn.bordered {
-      border-color: var(--border);
-      background: var(--bg-elev);
-    }
-    .t-btn.icon {
-      width: 34px;
-      padding: 0;
-      font-size: 15px;
-    }
-    .t-btn.active {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .t-btn.accent {
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-    .t-btn.accent:hover {
-      background: var(--accent-soft);
-    }
+    .t-btn:hover, .t-btn:active { background: var(--hover); color: var(--fg); }
+    .t-btn.bordered { border-color: var(--border); background: var(--bg-elev); }
+    .t-btn.icon { width: 34px; padding: 0; font-size: 15px; }
+    .t-btn.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .t-btn.accent { border-color: var(--accent-border); color: var(--accent); }
+    .t-btn.accent:hover { background: var(--accent-soft); }
 
-    /* Hide secondary shortcuts on very small phone screens (accessible inside popovers!) */
     @media (max-width: 680px) {
       .hide-phone { display: none !important; }
       .t-btn { padding: 0 8px; font-size: 11.5px; }
     }
 
     /* =========================================================
-       FLOATING POPOVERS (Width/Layout & Appearance/Typography)
+       POPOVERS
        ========================================================= */
     .popover-backdrop {
       position: fixed;
@@ -326,11 +298,7 @@
     }
     .popover[hidden] { display: none; }
 
-    .pop-section {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .pop-section { display: flex; flex-direction: column; gap: 7px; }
     .pop-head {
       display: flex;
       align-items: center;
@@ -339,25 +307,10 @@
       color: var(--fg-muted);
       letter-spacing: 0.04em;
     }
-    .pop-val {
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .pop-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-    }
-    .pop-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .pop-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
+    .pop-val { color: var(--accent); font-weight: 600; }
+    .pop-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .pop-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
     .pop-chip {
       border: 1px solid var(--border);
       background: var(--bg);
@@ -375,24 +328,11 @@
       transition: border-color 0.12s, background 0.12s, color 0.12s;
     }
     .pop-chip:hover { border-color: var(--border-strong); color: var(--fg); }
-    .pop-chip.active {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .pop-chip.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .pop-chip.accent { border-color: var(--accent-border); color: var(--accent); }
 
-    .pop-slider {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-      margin: 2px 0;
-    }
-
-    .pop-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 0 -2px;
-    }
+    .pop-slider { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 2px 0; }
+    .pop-divider { height: 1px; background: var(--border); margin: 0 -2px; }
 
     .toggle-row {
       display: flex;
@@ -402,11 +342,7 @@
       padding: 3px 0;
       cursor: pointer;
     }
-    .toggle-label {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
+    .toggle-label { display: flex; flex-direction: column; gap: 1px; }
     .toggle-title { font-size: 12px; color: var(--fg); }
     .toggle-sub { font-size: 10.5px; color: var(--fg-muted); }
 
@@ -434,10 +370,7 @@
       transition: transform 0.18s, background 0.18s;
     }
     .switch.on { background: var(--accent); }
-    .switch.on::after {
-      transform: translateX(16px);
-      background: #0B0D0F;
-    }
+    .switch.on::after { transform: translateX(16px); background: #0B0D0F; }
 
     .swatch-dot {
       width: 10px;
@@ -480,7 +413,7 @@
     .menu-kbd { font-size: 10.5px; color: var(--fg-muted); }
 
     /* =========================================================
-       MAIN LAYOUT & SIDEBAR (Obsidian-style Folder View)
+       MAIN LAYOUT & OBSIDIAN VAULT SIDEBAR
        ========================================================= */
     .main-layout {
       flex: 1;
@@ -511,9 +444,7 @@
       z-index: 30;
     }
     .app-root.sidebar-hidden .sidebar,
-    .app-root.sidebar-hidden .sidebar-resizer {
-      display: none;
-    }
+    .app-root.sidebar-hidden .sidebar-resizer { display: none; }
 
     @media (max-width: 820px) {
       .sidebar {
@@ -521,7 +452,7 @@
         top: calc(46px + var(--safe-top));
         bottom: 0;
         left: 0;
-        width: min(82vw, 304px);
+        width: min(84vw, 312px);
         padding-bottom: var(--safe-bottom);
         box-shadow: 12px 0 36px rgba(0, 0, 0, 0.5);
       }
@@ -529,31 +460,84 @@
       .app-root:not(.sidebar-hidden) .drawer-backdrop { display: block; }
     }
 
-    .sidebar-header {
-      padding: 12px 12px 8px;
+    /* Obsidian Vault Header Card */
+    .vault-banner {
+      padding: 11px 12px 9px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elev);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      border-bottom: 1px solid var(--border);
     }
-    .vault-row {
+    .vault-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
     }
-    .vault-title {
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
+    .vault-identity {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .vault-mode-pill {
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
       color: var(--fg-muted);
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .vault-mode-pill.live {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .vault-name {
+      font-size: 12.5px;
       font-weight: 600;
+      color: var(--fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .file-count {
-      font-size: 10.5px;
-      color: var(--fg-muted);
+    .vault-btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px;
     }
+    .reconnect-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .reconnect-bar[hidden] { display: none; }
 
+    .sidebar-tools {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
     .search-input {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       height: 30px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -576,7 +560,7 @@
     .tree-container {
       flex: 1;
       overflow-y: auto;
-      padding: 8px 6px 14px;
+      padding: 6px 6px 14px;
       -webkit-overflow-scrolling: touch;
     }
     .tree-container::-webkit-scrollbar { width: 5px; }
@@ -587,23 +571,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      min-height: 34px;
-      padding: 4px 8px;
+      min-height: 32px;
+      padding: 3px 8px;
       border-radius: 6px;
       cursor: pointer;
       color: var(--fg-soft);
       transition: background 0.1s, color 0.1s;
     }
     .tree-row:hover { background: var(--hover); color: var(--fg); }
-    .tree-row.folder-row {
-      color: var(--fg-muted);
-      font-size: 11.5px;
-      margin-top: 2px;
-    }
-    .tree-row.active-left, .tree-row.active-right {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    .tree-row.folder-row { color: var(--fg-muted); font-size: 12px; margin-top: 1px; }
+    .tree-row.active-left, .tree-row.active-right { background: var(--accent-soft); color: var(--accent); }
 
     .tree-main {
       display: flex;
@@ -612,28 +589,11 @@
       min-width: 0;
       flex: 1;
     }
-    .tree-glyph {
-      font-size: 11px;
-      opacity: 0.55;
-      width: 12px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .tree-row.active-left .tree-glyph,
-    .tree-row.active-right .tree-glyph {
-      opacity: 0.9;
-    }
-    .tree-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 12.5px;
-    }
-    .tree-ext {
-      font-size: 10px;
-      opacity: 0.45;
-      flex-shrink: 0;
-    }
+    .tree-glyph { font-size: 11px; opacity: 0.55; width: 12px; text-align: center; flex-shrink: 0; }
+    .tree-row.active-left .tree-glyph, .tree-row.active-right .tree-glyph { opacity: 0.9; }
+    .tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+    .tree-ext { font-size: 10px; opacity: 0.42; flex-shrink: 0; }
+    .tree-count { font-size: 10px; opacity: 0.45; margin-left: 2px; flex-shrink: 0; }
     .tree-badge {
       font-size: 9px;
       padding: 0 4px;
@@ -653,9 +613,7 @@
     }
     .tree-row:hover .tree-acts,
     .tree-row.active-left .tree-acts,
-    .tree-row.active-right .tree-acts {
-      opacity: 1;
-    }
+    .tree-row.active-right .tree-acts { opacity: 1; }
     .tree-act-btn {
       border: none;
       background: transparent;
@@ -673,19 +631,21 @@
     .tree-act-btn.del:hover { color: var(--danger); }
 
     .tree-children {
-      padding-left: 12px;
-      margin-left: 6px;
+      padding-left: 11px;
+      margin-left: 7px;
       border-left: 1px solid var(--border);
     }
     .tree-children.collapsed { display: none; }
 
-    .sidebar-io {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      padding: 8px 10px;
+    .sidebar-foot {
+      padding: 7px 10px;
       border-top: 1px solid var(--border);
       background: var(--bg-elev);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--fg-muted);
     }
 
     .sidebar-resizer {
@@ -744,31 +704,13 @@
     }
     .workspace.split-on .pane-header { display: flex; }
     .editor-pane.active-pane .pane-header { color: var(--fg); }
-    .pane-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .pane-tag {
-      font-size: 9.5px;
-      padding: 1px 5px;
-      border-radius: 3px;
-      border: 1px solid var(--border);
-    }
-    .editor-pane.active-pane .pane-tag {
-      border-color: var(--accent-border);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .pane-filename {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .pane-title-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .pane-tag { font-size: 9.5px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--border); }
+    .editor-pane.active-pane .pane-tag { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .pane-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* =========================================================
-       EDITOR CANVAS, RESIZABLE COLUMN & TYPEWRITER CENTER GUIDE
+       EDITOR CANVAS, COLUMN HANDLES & TYPEWRITER CENTER GUIDE
        ========================================================= */
     .pane-canvas {
       flex: 1;
@@ -779,9 +721,7 @@
       overflow: hidden;
       padding: 0 16px;
     }
-    @media (max-width: 480px) {
-      .pane-canvas { padding: 0 6px; }
-    }
+    @media (max-width: 480px) { .pane-canvas { padding: 0 6px; } }
 
     .tw-guide {
       position: absolute;
@@ -811,7 +751,6 @@
       border-bottom: 1px solid var(--tw-line);
     }
 
-    /* Floating Width HUD */
     .width-hud {
       position: absolute;
       top: 12px;
@@ -830,10 +769,7 @@
       box-shadow: var(--shadow);
       white-space: nowrap;
     }
-    .width-hud.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .width-hud.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .column-shell {
       position: relative;
@@ -855,7 +791,6 @@
       border-right-color: transparent;
     }
 
-    /* Drag Handles (Hidden on narrow phone screens to avoid thumb interference) */
     .col-handle {
       position: absolute;
       top: 50%;
@@ -878,19 +813,15 @@
       opacity: 0.35;
       transition: opacity 0.16s, background 0.16s, height 0.16s;
     }
-    .col-handle:hover::after,
-    .col-handle.dragging::after {
+    .col-handle:hover::after, .col-handle.dragging::after {
       opacity: 1;
       background: var(--accent);
       height: 68px;
     }
     .col-handle.left { left: -9px; }
     .col-handle.right { right: -9px; }
-    @media (max-width: 520px) {
-      .col-handle { display: none; }
-    }
+    @media (max-width: 520px) { .col-handle { display: none; } }
 
-    /* Editor Textarea */
     .editor-textarea {
       width: 100%;
       height: 100%;
@@ -913,15 +844,13 @@
       position: relative;
       z-index: 3;
     }
-    @media (max-width: 480px) {
-      .editor-textarea { padding-left: 14px; padding-right: 14px; }
-    }
+    @media (max-width: 480px) { .editor-textarea { padding-left: 14px; padding-right: 14px; } }
     .editor-textarea::placeholder { color: var(--fg-muted); opacity: 0.45; }
     .editor-textarea::selection { background: var(--selection); }
     .editor-textarea::-webkit-scrollbar { width: 5px; }
     .editor-textarea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-    /* Clean Terminal-style Markdown Preview */
+    /* Obsidian-friendly Markdown Preview (YAML Frontmatter + [[Wikilinks]]) */
     .md-preview {
       display: none;
       width: 100%;
@@ -941,11 +870,18 @@
     .editor-pane.preview-mode .editor-textarea { display: none; }
     .editor-pane.preview-mode .md-preview { display: block; }
     .editor-pane.preview-mode .tw-guide { opacity: 0 !important; }
-    .md-preview h1, .md-preview h2, .md-preview h3 {
-      color: var(--fg);
-      margin: 1.2em 0 0.5em;
-      line-height: 1.4;
+    .md-frontmatter {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 1.4em;
+      font-size: 0.84em;
+      line-height: 1.6;
+      color: var(--fg-muted);
+      white-space: pre-wrap;
     }
+    .md-preview h1, .md-preview h2, .md-preview h3 { color: var(--fg); margin: 1.2em 0 0.5em; line-height: 1.4; }
     .md-preview h1 { font-size: 1.35em; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; }
     .md-preview h2 { font-size: 1.15em; color: var(--accent); }
     .md-preview h3 { font-size: 1.04em; }
@@ -965,20 +901,21 @@
       font-size: 0.92em;
       color: var(--accent);
     }
-    .md-preview pre {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 8px;
-      overflow-x: auto;
-    }
+    .md-preview pre { background: var(--bg-elev); border: 1px solid var(--border); padding: 12px; border-radius: 8px; overflow-x: auto; }
     .md-preview pre code { border: none; padding: 0; color: var(--fg); }
     .md-preview ul { padding-left: 1.4em; margin: 0 0 1em; }
     .md-preview li { margin-bottom: 0.35em; }
     .md-preview hr { border: none; border-top: 1px dashed var(--border-strong); margin: 1.6em 0; }
+    .wikilink {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent-border);
+      cursor: pointer;
+    }
+    .wikilink:hover { background: var(--accent-soft); }
 
     /* =========================================================
-       QUIET TERMINAL STATUS BAR
+       STATUS BAR
        ========================================================= */
     .statusbar {
       min-height: calc(30px + var(--safe-bottom));
@@ -997,12 +934,7 @@
       gap: 10px;
       overflow: hidden;
     }
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      white-space: nowrap;
-    }
+    .status-group { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
     .status-dot {
       display: inline-block;
       width: 6px;
@@ -1012,14 +944,10 @@
       margin-right: 6px;
       vertical-align: 1px;
     }
-    .status-pill {
-      color: var(--accent);
-      opacity: 0.85;
-    }
+    .status-dot.warn { background: var(--warn); }
+    .status-pill { color: var(--accent); opacity: 0.85; }
 
-    /* =========================================================
-       MODAL & TOAST
-       ========================================================= */
+    /* Modal & Toast */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1073,6 +1001,9 @@
       z-index: 70;
       box-shadow: var(--shadow);
       white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast[hidden] { display: none; }
   </style>
@@ -1084,8 +1015,8 @@
     <!-- Minimal Calm Topbar -->
     <header class="topbar" id="topbar">
       <div class="tb-left">
-        <button class="t-btn icon" id="btnSidebar" title="폴더 열기/닫기 (⌘\)">☰</button>
-        <div class="brand-path" id="brandPath" title="클릭해 파일 이름 변경">
+        <button class="t-btn icon" id="btnSidebar" title="Vault 폴더 열기/닫기 (⌘\)">☰</button>
+        <div class="brand-path" id="brandPath" title="클릭해 파일 이름/경로 변경">
           <span class="prompt-glyph">~</span>
           <span id="topFilePath">/01-시작하기.md</span>
         </div>
@@ -1104,7 +1035,6 @@
       </div>
     </header>
 
-    <!-- Popover Backdrop -->
     <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
 
     <!-- Popover 1: Width & Layout -->
@@ -1225,14 +1155,16 @@
       </div>
     </div>
 
-    <!-- Popover 3: Save / Copy / Share -->
-    <div class="popover" id="popMore" hidden style="width:248px;gap:8px;">
+    <!-- Popover 3: Save / Vault / Copy -->
+    <div class="popover" id="popMore" hidden style="width:264px;gap:8px;">
+      <button class="menu-item-btn" id="actOpenVault"><span>옵시디언 Vault 폴더 열기</span><span class="menu-kbd">폴더</span></button>
+      <div class="pop-divider"></div>
       <button class="menu-item-btn" id="actCopy"><span>전체 복사</span><span class="menu-kbd">⌘⇧C</span></button>
-      <button class="menu-item-btn" id="actExport"><span>.md / .txt 파일 저장</span><span class="menu-kbd">다운로드</span></button>
+      <button class="menu-item-btn" id="actExport"><span>현재 문서 .md / .txt 저장</span><span class="menu-kbd">다운로드</span></button>
       <button class="menu-item-btn" id="actShare"><span>다른 앱으로 공유</span><span class="menu-kbd">Share</span></button>
       <div class="pop-divider"></div>
-      <button class="menu-item-btn" id="actImport"><span>.md / .txt 불러오기</span><span class="menu-kbd">열기</span></button>
-      <button class="menu-item-btn" id="actBackup"><span>전체 보관함 백업</span><span class="menu-kbd">.json</span></button>
+      <button class="menu-item-btn" id="actImport"><span>개별 .md / .txt 불러오기</span><span class="menu-kbd">파일</span></button>
+      <button class="menu-item-btn" id="actBackup"><span>오프라인 보관함 백업</span><span class="menu-kbd">.json</span></button>
       <button class="menu-item-btn" id="actRestore"><span>백업 파일 복원</span><span class="menu-kbd">복원</span></button>
     </div>
 
@@ -1240,14 +1172,32 @@
     <div class="main-layout">
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-      <!-- Obsidian-style Folder Sidebar -->
+      <!-- Obsidian-style Vault Sidebar -->
       <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-          <div class="vault-row">
-            <span class="vault-title">WRITING VAULT</span>
-            <span class="file-count" id="fileCountLabel">0 files</span>
+        <div class="vault-banner">
+          <div class="vault-top-row">
+            <div class="vault-identity">
+              <span class="vault-mode-pill" id="vaultModePill">LOCAL</span>
+              <span class="vault-name" id="vaultNameEl">TermWrite</span>
+            </div>
+            <button class="tree-act-btn" id="btnRefreshVault" title="Vault 폴더 새로고침">↻</button>
           </div>
-          <input type="search" class="search-input" id="searchInput" placeholder="파일 검색..." autocomplete="off" />
+
+          <div class="vault-btn-row">
+            <button class="pop-chip accent" id="btnOpenVault" style="height:30px;">📁 Vault 폴더 열기</button>
+            <button class="pop-chip" id="btnToggleAllFolders" style="height:30px;padding:0 9px;" title="모든 폴더 접기 / 펼치기">↕</button>
+          </div>
+
+          <button class="reconnect-bar" id="reconnectBar" hidden>
+            <span id="reconnectLabel">이전 Vault 다시 연결</span>
+            <span>연결 →</span>
+          </button>
+        </div>
+
+        <div class="sidebar-tools">
+          <div class="search-row">
+            <input type="search" class="search-input" id="searchInput" placeholder="노트 제목 · 내용 검색..." autocomplete="off" />
+          </div>
           <div class="sidebar-create">
             <button class="pop-chip" id="btnNewMd" style="height:28px;">+ .md</button>
             <button class="pop-chip" id="btnNewTxt" style="height:28px;">+ .txt</button>
@@ -1257,9 +1207,10 @@
 
         <div class="tree-container" id="treeContainer"></div>
 
-        <div class="sidebar-io">
-          <button class="pop-chip" id="sideImport" style="height:30px;">파일 열기</button>
-          <button class="pop-chip" id="sideShare" style="height:30px;">공유 · 저장</button>
+        <div class="sidebar-foot">
+          <span id="fileCountLabel">0 notes</span>
+          <button class="tree-act-btn" id="btnSwitchLocal" style="width:auto;padding:0 6px;font-size:10.5px;" hidden>기본 보관함</button>
+          <span id="vaultSyncHint">자동 저장</span>
         </div>
       </aside>
 
@@ -1267,7 +1218,6 @@
 
       <!-- Editor Workspace -->
       <main class="workspace" id="workspace">
-        <!-- Pane 0 -->
         <section class="editor-pane active-pane" data-pane="0" id="pane0">
           <div class="pane-header">
             <div class="pane-title-wrap">
@@ -1295,7 +1245,6 @@
 
         <div class="split-resizer" id="splitResizer"></div>
 
-        <!-- Pane 1 -->
         <section class="editor-pane secondary-pane" data-pane="1" id="pane1">
           <div class="pane-header">
             <div class="pane-title-wrap">
@@ -1339,7 +1288,8 @@
     </footer>
   </div>
 
-  <!-- Hidden file inputs -->
+  <!-- Hidden file/folder inputs -->
+  <input type="file" id="vaultFolderInput" webkitdirectory directory multiple hidden />
   <input type="file" id="fileImportInput" accept=".md,.txt,text/markdown,text/plain" multiple hidden />
   <input type="file" id="backupRestoreInput" accept=".json,application/json" hidden />
 
@@ -1361,30 +1311,42 @@
   <script>
     const DB_KEY = 'termwrite:tablet:vault:v1';
     const PREFS_KEY = 'termwrite:tablet:prefs:v2';
+    const HANDLE_KEY = 'termwrite:liveVaultHandle:v1';
+    const ALLOWED_EXT_RE = /\.(md|txt)$/i;
 
     const DEFAULT_VAULT = {
+      name: 'TermWrite',
       folders: ['essays', 'scraps'],
       files: {
-        '01-시작하기.md': `# TermWrite\n\n터미널과 타자기 감성으로 오직 글쓰기에만 집중할 수 있는 개인 작업실입니다.\n\n## 핵심 기능\n\n- **깔끔한 화면**: 글을 쓰기 시작하면 상단과 하단 메뉴가 은은하게 흐려져 시선이 문장에만 머뭅니다.\n- **자유로운 글 폭**: 상단의 폭 버튼(\`640px\`)이나 본문 좌우 가장자리 핸들을 드래그해 폰 크기부터 모니터 전체 폭까지 조절할 수 있습니다.\n- **타잎라이터 중앙 고정**: 쓰고 있는 줄이 키보드 위 화면 정중앙에 계속 머뭅니다.\n- **스플릿 뷰 & 폴더 관리**: 왼쪽 \`☰\` 버튼으로 옵시디언처럼 폴더를 정리하고, 두 문서를 나란히 펼쳐두고 쓸 수 있습니다.\n- **로컬 자동 저장**: 작성한 글은 기기에 자동 저장되며, 상단 \`저장 ▾\` 메뉴에서 언제든 \`.md\`·\`.txt\` 파일로 내보내거나 공유할 수 있습니다.\n`,
-        'essays/새벽의-문장들.md': `# 새벽의 문장들\n\n화려한 서식 도구와 메뉴가 화면을 가득 채우면, 문장을 쓰기도 전에 편집자 모드가 먼저 켜진다. 글꼴 크기를 고르고 여백을 만지다 보면 정작 쓰고 싶었던 첫 문장은 흐려지곤 한다.\n\n반면 터미널 같은 고정폭 화면에는 오직 지금 쓰고 있는 줄만 남는다. 커서가 화면 한가운데 머물 때, 생각은 위아래로 흩어지지 않고 그대로 다음 단어로 이어진다.\n\n가끔은 넓은 화면에 펼쳐두고 싶다가도, 어떤 날은 스마트폰 화면처럼 좁은 폭으로 조여 놓아야 문장의 호흡이 또렷해진다.\n`,
-        'scraps/참고-메모.txt': `// 참고 메모 (.txt)\n\n- 스플릿 뷰에서 오른쪽 창에 이 메모를 띄워두고 왼쪽에서 본문을 써 보세요.\n- 상단 [Aa] 메뉴에서 폰트(갈무리11 · 둥근모꼴 · D2Coding · Monaco), 줄 간격, 도트 선명화를 조절할 수 있습니다.\n`
+        '01-시작하기.md': `# TermWrite — 옵시디언 Vault 연동 글쓰기\n\n옵시디언을 메인 지식 보관함으로 쓰면서, 글쓰기만 터미널·타잎라이터 화면에서 집중하고 싶을 때 바로 쓸 수 있습니다.\n\n## 옵시디언 Vault 열기\n\n1. 왼쪽 사이드바 상단의 **\`📁 Vault 폴더 열기\`**를 누릅니다.\n2. 옵시디언 Vault 폴더를 선택하면 \`.obsidian\`·\`.trash\` 등 시스템 폴더는 제외하고 **전체 폴더 구조와 \`.md\`·\`.txt\` 파일**을 그대로 불러옵니다.\n3. **PC/맥 크롬·아크·엣지**에서는 실제 Vault 폴더에 **실시간 직접 저장(LIVE VAULT)** 되어 옵시디언에 바로 반영됩니다.\n4. **모바일/태블릿**에서는 폴더 구조 전체를 그대로 불러와 편집하고, 작성한 글을 \`.md\` 파일로 저장·공유할 수 있습니다.\n\n## 미리보기 & 위키링크\n\n- 상단 **\`보기\`**를 누르면 옵시디언 YAML 프론트매터와 [[새벽의-문장들]] 같은 위키링크 이동도 지원합니다.\n`,
+        'essays/새벽의-문장들.md': `---\ntags: [essay, writing]\n---\n\n# 새벽의 문장들\n\n화려한 서식 도구와 메뉴가 화면을 가득 채우면, 문장을 쓰기도 전에 편집자 모드가 먼저 켜진다. 글꼴 크기를 고르고 여백을 만지다 보면 정작 쓰고 싶었던 첫 문장은 흐려지곤 한다.\n\n반면 터미널 같은 고정폭 화면에는 오직 지금 쓰고 있는 줄만 남는다. 커서가 화면 한가운데 머물 때, 생각은 위아래로 흩어지지 않고 그대로 다음 단어로 이어진다.\n\n참고 메모는 [[참고-메모]]에서 볼 수 있다.\n`,
+        'scraps/참고-메모.txt': `// 스플릿 뷰 참고 메모 (.txt)\n\n- 왼쪽 사이드바에서 📁 Vault 폴더 열기를 눌러 기존 옵시디언 폴더를 불러와 보세요.\n- 폴더 헤더의 ↕ 버튼으로 폴더 전체를 한 번에 접거나 펼칠 수 있습니다.\n`
       }
     };
 
     const isAppleMac = /Macintosh|Mac OS X/.test(navigator.userAgent) && !('ontouchend' in document);
     const isTouchPhone = window.innerWidth <= 520;
+    const supportsLiveFSA = typeof window.showDirectoryPicker === 'function';
 
     const state = {
-      vault: { folders: [], files: {} },
+      // 'local' (IndexedDB offline/imported vault) | 'live' (File System Access API real disk vault)
+      vaultMode: 'local',
+      vaultName: 'TermWrite',
+      dirHandle: null,          // root FileSystemDirectoryHandle when vaultMode === 'live'
+      pendingDirHandle: null,   // saved handle waiting for 1-click permission reconnect
+      liveFileHandles: new Map(), // relPath -> FileSystemFileHandle
+      liveCache: new Map(),     // relPath -> cached text for instant search & open
+      vault: { name: 'TermWrite', folders: [], files: {} },
       collapsedFolders: new Set(),
+      allCollapsed: false,
       searchQuery: '',
       activePaneIndex: 0,
       split: false,
       zen: false,
       preview: [false, false],
       panes: [
-        { index: 0, path: null },
-        { index: 1, path: null },
+        { index: 0, path: null, saveTimer: null },
+        { index: 1, path: null, saveTimer: null },
       ],
       prefs: {
         theme: 'terminal',
@@ -1398,12 +1360,12 @@
         twGuide: true,
         ghostChrome: true,
         sidebarHidden: window.innerWidth <= 820,
-        sidebarWidth: 256,
+        sidebarWidth: 268,
       },
     };
 
     // =========================================================
-    // STORAGE (IndexedDB with localStorage fallback)
+    // INDEXEDDB KV STORAGE (Supports FileSystemDirectoryHandle too!)
     // =========================================================
     let idbPromise = null;
     function openIDB() {
@@ -1455,6 +1417,18 @@
       }
     }
 
+    async function kvDelete(key) {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete(key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {}
+    }
+
     // =========================================================
     // DOM REFS
     // =========================================================
@@ -1465,6 +1439,12 @@
     const popoverBackdrop = document.getElementById('popoverBackdrop');
     const topFilePath = document.getElementById('topFilePath');
     const brandPath = document.getElementById('brandPath');
+    const vaultModePill = document.getElementById('vaultModePill');
+    const vaultNameEl = document.getElementById('vaultNameEl');
+    const vaultSyncHint = document.getElementById('vaultSyncHint');
+    const reconnectBar = document.getElementById('reconnectBar');
+    const reconnectLabel = document.getElementById('reconnectLabel');
+    const btnSwitchLocal = document.getElementById('btnSwitchLocal');
     const fileCountLabel = document.getElementById('fileCountLabel');
     const searchInput = document.getElementById('searchInput');
     const saveStatusEl = document.getElementById('saveStatus');
@@ -1500,6 +1480,7 @@
     const swCrisp = document.getElementById('swCrisp');
     const swGhost = document.getElementById('swGhost');
 
+    const vaultFolderInput = document.getElementById('vaultFolderInput');
     const fileImportInput = document.getElementById('fileImportInput');
     const backupRestoreInput = document.getElementById('backupRestoreInput');
     const toastEl = document.getElementById('toast');
@@ -1520,6 +1501,203 @@
         textarea: root.querySelector('[data-role="textarea"]'),
         preview: root.querySelector('[data-role="preview"]'),
       };
+    });
+
+    // =========================================================
+    // OBSIDIAN LIVE VAULT (File System Access API) + FOLDER IMPORT
+    // =========================================================
+    function updateVaultBanner() {
+      const isLive = state.vaultMode === 'live';
+      vaultModePill.textContent = isLive ? 'LIVE VAULT' : 'VAULT';
+      vaultModePill.classList.toggle('live', isLive);
+      vaultNameEl.textContent = state.vaultName || 'TermWrite';
+      vaultSyncHint.textContent = isLive ? '실제 폴더 직접 저장' : '기기 보관함 자동저장';
+      btnSwitchLocal.hidden = !isLive;
+    }
+
+    async function scanLiveDirectory(dirHandle) {
+      const folders = [];
+      const files = {};
+      state.liveFileHandles.clear();
+      state.liveCache.clear();
+
+      async function walk(handle, prefix = '') {
+        for await (const [name, entry] of handle.entries()) {
+          // Skip Obsidian internals & hidden folders (.obsidian, .trash, .git, .DS_Store)
+          if (name.startsWith('.') || name === 'node_modules') continue;
+          const rel = prefix ? `${prefix}/${name}` : name;
+          if (entry.kind === 'directory') {
+            folders.push(rel);
+            await walk(entry, rel);
+          } else if (entry.kind === 'file' && ALLOWED_EXT_RE.test(name)) {
+            state.liveFileHandles.set(rel, entry);
+            files[rel] = ''; // lazy-load content on demand (fast even on 1,000+ note vaults!)
+          }
+        }
+      }
+
+      await walk(dirHandle, '');
+      state.vault = { name: dirHandle.name, folders, files };
+      state.vaultName = dirHandle.name;
+      state.vaultMode = 'live';
+      state.dirHandle = dirHandle;
+      state.pendingDirHandle = null;
+      reconnectBar.hidden = true;
+      updateVaultBanner();
+      renderTree();
+    }
+
+    async function resolveLiveDir(parts, create = false) {
+      let cur = state.dirHandle;
+      for (const p of parts) {
+        if (!p) continue;
+        cur = await cur.getDirectoryHandle(p, { create });
+      }
+      return cur;
+    }
+
+    async function liveReadFile(relPath) {
+      let handle = state.liveFileHandles.get(relPath);
+      if (!handle) {
+        const parts = relPath.split('/');
+        const fileName = parts.pop();
+        const dir = await resolveLiveDir(parts, false);
+        handle = await dir.getFileHandle(fileName, { create: false });
+        state.liveFileHandles.set(relPath, handle);
+      }
+      const file = await handle.getFile();
+      const text = await file.text();
+      state.liveCache.set(relPath, text);
+      return text;
+    }
+
+    async function liveWriteFile(relPath, content) {
+      const parts = relPath.split('/');
+      const fileName = parts.pop();
+      const dir = await resolveLiveDir(parts, true);
+      const handle = await dir.getFileHandle(fileName, { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+      state.liveFileHandles.set(relPath, handle);
+      state.liveCache.set(relPath, content);
+      state.vault.files[relPath] = '';
+    }
+
+    async function liveDeleteEntry(relPath, isFolder) {
+      const parts = relPath.split('/');
+      const targetName = parts.pop();
+      const dir = await resolveLiveDir(parts, false);
+      await dir.removeEntry(targetName, { recursive: isFolder });
+    }
+
+    async function openObsidianVault() {
+      closePopovers();
+      if (supportsLiveFSA) {
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          await kvSet(HANDLE_KEY, handle);
+          state.collapsedFolders.clear();
+          await scanLiveDirectory(handle);
+          const first = getFirstFilePath();
+          if (first) await openFile(0, first);
+          else clearPane(0);
+          showToast(`실제 Vault 연결됨: ${handle.name}`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          // If blocked inside an iframe or unsupported context, gracefully fall back to folder import
+        }
+      }
+      // Fallback for Android tablet / Safari / Firefox: webkitdirectory folder import
+      vaultFolderInput.click();
+    }
+
+    async function reconnectPendingVault() {
+      if (!state.pendingDirHandle) return;
+      try {
+        const perm = await state.pendingDirHandle.requestPermission({ mode: 'readwrite' });
+        if (perm === 'granted') {
+          await scanLiveDirectory(state.pendingDirHandle);
+          const first = getFirstFilePath();
+          if (first) await openFile(0, first);
+          showToast(`Vault 다시 연결됨: ${state.vaultName}`);
+        }
+      } catch (err) {
+        showToast('Vault 재연결에 실패했습니다. 폴더를 다시 선택해 주세요.');
+      }
+    }
+
+    async function switchToOfflineVault() {
+      state.vaultMode = 'local';
+      state.dirHandle = null;
+      state.liveFileHandles.clear();
+      state.liveCache.clear();
+      const saved = await kvGet(DB_KEY);
+      state.vault = (saved && saved.files && Object.keys(saved.files).length)
+        ? saved
+        : JSON.parse(JSON.stringify(DEFAULT_VAULT));
+      state.vaultName = state.vault.name || 'TermWrite';
+      updateVaultBanner();
+      renderTree();
+      const first = getFirstFilePath();
+      if (first) await openFile(0, first);
+      showToast('기기 기본 보관함으로 전환됨');
+    }
+
+    // Handle webkitdirectory folder import (Mobile/Tablet Obsidian Vault folder import)
+    vaultFolderInput.addEventListener('change', async e => {
+      const picked = Array.from(e.target.files || []);
+      if (!picked.length) return;
+
+      const folderSet = new Set();
+      const filesMap = {};
+      let rootName = 'Obsidian Vault';
+      let count = 0;
+
+      for (const file of picked) {
+        const relRaw = file.webkitRelativePath || file.name;
+        const segments = relRaw.split('/').filter(Boolean);
+        if (segments.length > 1) {
+          rootName = segments[0];
+        }
+        const innerSegs = segments.length > 1 ? segments.slice(1) : segments;
+        // Skip hidden dirs (.obsidian, .trash, .git)
+        if (innerSegs.some(seg => seg.startsWith('.') || seg === 'node_modules')) continue;
+        const fileName = innerSegs[innerSegs.length - 1];
+        if (!ALLOWED_EXT_RE.test(fileName)) continue;
+
+        const relPath = innerSegs.join('/');
+        // Track all parent folders
+        for (let i = 1; i < innerSegs.length; i++) {
+          folderSet.add(innerSegs.slice(0, i).join('/'));
+        }
+        filesMap[relPath] = await file.text();
+        count++;
+      }
+
+      vaultFolderInput.value = '';
+      if (count === 0) {
+        showToast('선택한 폴더에 .md 또는 .txt 파일이 없습니다.');
+        return;
+      }
+
+      state.vaultMode = 'local';
+      state.dirHandle = null;
+      state.vaultName = rootName;
+      state.vault = {
+        name: rootName,
+        folders: Array.from(folderSet),
+        files: filesMap,
+      };
+      state.collapsedFolders.clear();
+      await kvSet(DB_KEY, state.vault);
+      updateVaultBanner();
+      renderTree();
+      const first = getFirstFilePath();
+      if (first) await openFile(0, first);
+      closeDrawerOnNarrow();
+      showToast(`Vault "${rootName}" 불러옴 (${count}개 노트)`);
     });
 
     // =========================================================
@@ -1549,9 +1727,7 @@
       if (!state.prefs.ghostChrome) return;
       document.body.classList.add('typing-focus');
       clearTimeout(ghostTimer);
-      ghostTimer = setTimeout(() => {
-        document.body.classList.remove('typing-focus');
-      }, 2800);
+      ghostTimer = setTimeout(() => document.body.classList.remove('typing-focus'), 2800);
     }
     function wakeChrome() {
       clearTimeout(ghostTimer);
@@ -1572,9 +1748,7 @@
         requestAnimationFrame(() => scrollCaretToCenter(state.activePaneIndex, false));
       }
     }
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncViewportHeight);
-    }
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
     window.addEventListener('resize', syncViewportHeight);
 
     // =========================================================
@@ -1585,7 +1759,7 @@
       toastEl.textContent = msg;
       toastEl.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2100);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
     }
 
     function askText({ title, sub = '', defaultValue = '', placeholder = '' }) {
@@ -1655,7 +1829,6 @@
       document.documentElement.style.setProperty('--column-width', `${p.columnWidth}px`);
       document.documentElement.style.setProperty('--sidebar-width', `${p.sidebarWidth}px`);
 
-      // Sync UI controls
       fontSelect.value = p.font;
       fontSizeSlider.value = p.fontSize;
       popFontSizeVal.textContent = `${p.fontSize}px`;
@@ -1699,19 +1872,36 @@
     function persistPrefs() { kvSet(PREFS_KEY, state.prefs); }
 
     let saveVaultTimer = null;
-    function persistVault(immediate = false) {
-      saveStatusEl.innerHTML = '<span class="status-dot"></span>저장 중...';
+    function scheduleSave(paneIdx, immediate = false) {
+      const pane = state.panes[paneIdx];
+      const text = paneEls[paneIdx].textarea.value;
+      if (!pane.path) return;
+
+      saveStatusEl.innerHTML = '<span class="status-dot warn"></span>저장 중...';
+
       const doSave = async () => {
-        await kvSet(DB_KEY, state.vault);
-        saveStatusEl.innerHTML = '<span class="status-dot"></span>자동 저장됨';
+        try {
+          if (state.vaultMode === 'live') {
+            await liveWriteFile(pane.path, text);
+            saveStatusEl.innerHTML = '<span class="status-dot"></span>Vault에 저장됨';
+          } else {
+            state.vault.files[pane.path] = text;
+            await kvSet(DB_KEY, state.vault);
+            saveStatusEl.innerHTML = '<span class="status-dot"></span>자동 저장됨';
+          }
+        } catch (err) {
+          saveStatusEl.innerHTML = '<span class="status-dot warn"></span>저장 오류';
+          showToast(`저장 실패: ${err.message}`);
+        }
       };
-      clearTimeout(saveVaultTimer);
+
+      clearTimeout(pane.saveTimer);
       if (immediate) doSave();
-      else saveVaultTimer = setTimeout(doSave, 260);
+      else pane.saveTimer = setTimeout(doSave, state.vaultMode === 'live' ? 500 : 260);
     }
 
     // =========================================================
-    // SIDEBAR FOLDER TREE & SEARCH
+    // OBSIDIAN FOLDER TREE RENDERING
     // =========================================================
     function buildTreeModel() {
       const root = { folders: new Map(), files: [] };
@@ -1735,7 +1925,10 @@
         for (const f of state.vault.folders || []) ensureFolder(f);
       }
 
-      for (const [filePath, content] of Object.entries(state.vault.files)) {
+      for (const filePath of Object.keys(state.vault.files)) {
+        const content = state.vaultMode === 'live'
+          ? (state.liveCache.get(filePath) || '')
+          : (state.vault.files[filePath] || '');
         if (q && !filePath.toLowerCase().includes(q) && !String(content).toLowerCase().includes(q)) {
           continue;
         }
@@ -1743,11 +1936,22 @@
         const dir = idx >= 0 ? filePath.slice(0, idx) : '';
         const name = idx >= 0 ? filePath.slice(idx + 1) : filePath;
         const container = dir ? ensureFolder(dir) : root;
-        const extMatch = name.match(/\.(md|txt)$/i);
+        const extMatch = name.match(ALLOWED_EXT_RE);
         const ext = extMatch ? extMatch[0].toLowerCase() : '.md';
         container.files.push({ name, ext, path: filePath });
       }
       return root;
+    }
+
+    function countFolderNotes(folderNode) {
+      let n = folderNode.files.length;
+      for (const child of folderNode.folders.values()) n += countFolderNotes(child);
+      return n;
+    }
+
+    function getFirstFilePath() {
+      const keys = Object.keys(state.vault.files).sort((a, b) => a.localeCompare(b, 'ko'));
+      return keys[0] || null;
     }
 
     function escapeHtml(s) {
@@ -1757,7 +1961,7 @@
     function renderTree() {
       treeContainer.innerHTML = '';
       const total = Object.keys(state.vault.files).length;
-      fileCountLabel.textContent = `${total} files`;
+      fileCountLabel.textContent = `${total} notes`;
 
       const model = buildTreeModel();
       const frag = document.createDocumentFragment();
@@ -1765,8 +1969,8 @@
 
       if (!frag.childNodes.length) {
         const empty = document.createElement('div');
-        empty.style.cssText = 'padding:18px 10px;color:var(--fg-muted);font-size:11.5px;text-align:center;';
-        empty.textContent = state.searchQuery ? '검색 결과가 없습니다.' : '새 파일을 만들어 글을 시작해 보세요.';
+        empty.style.cssText = 'padding:18px 10px;color:var(--fg-muted);font-size:11.5px;text-align:center;line-height:1.6;';
+        empty.textContent = state.searchQuery ? '검색 결과가 없습니다.' : '새 노트를 만들거나 Vault 폴더를 열어보세요.';
         treeContainer.appendChild(empty);
         return;
       }
@@ -1779,15 +1983,17 @@
 
       for (const folder of folders) {
         const collapsed = !state.searchQuery && state.collapsedFolders.has(folder.path);
+        const noteCount = countFolderNotes(folder);
         const row = document.createElement('div');
         row.className = 'tree-row folder-row';
         row.innerHTML = `
           <div class="tree-main">
             <span class="tree-glyph">${collapsed ? '▸' : '▾'}</span>
             <span class="tree-name">${escapeHtml(folder.name)}</span>
+            <span class="tree-count">${noteCount}</span>
           </div>
           <div class="tree-acts">
-            <button class="tree-act-btn" data-act="new-md" title="이 폴더에 새 글">+</button>
+            <button class="tree-act-btn" data-act="new-md" title="이 폴더에 새 노트">+</button>
             <button class="tree-act-btn del" data-act="del-folder" title="폴더 삭제">×</button>
           </div>
         `;
@@ -1814,7 +2020,7 @@
       for (const file of files) {
         const inL = state.panes[0].path === file.path;
         const inR = state.split && state.panes[1].path === file.path;
-        const base = file.name.replace(/\.(md|txt)$/i, '');
+        const base = file.name.replace(ALLOWED_EXT_RE, '');
         const glyph = file.ext === '.md' ? '#' : '≡';
         let badges = '';
         if (state.split && inL) badges += '<span class="tree-badge">L</span>';
@@ -1831,7 +2037,7 @@
           </div>
           <div class="tree-acts">
             <button class="tree-act-btn" data-act="split" title="오른쪽 창에 열기">◫</button>
-            <button class="tree-act-btn" data-act="rename" title="이름 변경">✎</button>
+            <button class="tree-act-btn" data-act="rename" title="이름/경로 변경">✎</button>
             <button class="tree-act-btn del" data-act="delete" title="삭제">×</button>
           </div>
         `;
@@ -1850,7 +2056,12 @@
             }
             return;
           }
-          openFile(state.activePaneIndex, file.path);
+          if (e.shiftKey) {
+            setSplit(true);
+            openFile(1, file.path);
+          } else {
+            openFile(state.activePaneIndex, file.path);
+          }
           closeDrawerOnNarrow();
         });
         parentEl.appendChild(row);
@@ -1866,135 +2077,201 @@
     }
 
     // =========================================================
-    // FILE OPERATIONS
+    // FILE OPERATIONS (Unified for LIVE Vault & Offline Vault)
     // =========================================================
     function ensureExt(name, fallback) {
-      return /\.(md|txt)$/i.test(name) ? name : name + fallback;
+      return ALLOWED_EXT_RE.test(name) ? name : name + fallback;
     }
 
-    function openFile(paneIdx, filePath) {
-      if (!(filePath in state.vault.files)) return;
-      state.panes[paneIdx].path = filePath;
-      const dom = paneEls[paneIdx];
-      dom.textarea.value = state.vault.files[filePath];
-      dom.filename.textContent = filePath;
-      if (state.preview[paneIdx]) renderPreview(paneIdx);
-      setActivePane(paneIdx);
-      renderTree();
+    function clearPane(paneIdx) {
+      state.panes[paneIdx].path = null;
+      paneEls[paneIdx].textarea.value = '';
+      paneEls[paneIdx].filename.textContent = '노트 선택';
+      paneEls[paneIdx].preview.innerHTML = '';
       updateStatus();
-      dom.textarea.setSelectionRange(0, 0);
-      if (state.prefs.typewriter) scrollCaretToCenter(paneIdx, false);
-      else dom.textarea.scrollTop = 0;
+    }
+
+    async function openFile(paneIdx, filePath) {
+      if (!(filePath in state.vault.files)) return;
+      try {
+        const content = state.vaultMode === 'live'
+          ? await liveReadFile(filePath)
+          : (state.vault.files[filePath] || '');
+
+        state.panes[paneIdx].path = filePath;
+        const dom = paneEls[paneIdx];
+        dom.textarea.value = content;
+        dom.filename.textContent = filePath;
+        if (state.preview[paneIdx]) renderPreview(paneIdx);
+
+        // Auto-expand parent folders of the opened file
+        const parts = filePath.split('/');
+        for (let i = 1; i < parts.length; i++) {
+          state.collapsedFolders.delete(parts.slice(0, i).join('/'));
+        }
+
+        setActivePane(paneIdx);
+        renderTree();
+        updateStatus();
+        dom.textarea.setSelectionRange(0, 0);
+        if (state.prefs.typewriter) scrollCaretToCenter(paneIdx, false);
+        else dom.textarea.scrollTop = 0;
+      } catch (err) {
+        showToast(`파일 열기 실패: ${err.message}`);
+      }
     }
 
     async function createNewFile(ext = '.md', folder = '') {
       const today = new Date().toISOString().slice(0, 10);
       const name = await askText({
-        title: `새 ${ext} 파일`,
-        sub: folder ? `위치: ${folder}/` : '루트 폴더에 생성',
-        defaultValue: `${today}-글${ext}`,
+        title: `새 ${ext} 노트`,
+        sub: folder ? `위치: ${folder}/` : `위치: ${state.vaultName}/`,
+        defaultValue: `${today}-노트${ext}`,
       });
       if (!name) return;
       const clean = ensureExt(name.replace(/^\/+/, ''), ext);
       const fullPath = folder ? `${folder}/${clean}` : clean;
-      if (!(fullPath in state.vault.files)) {
-        state.vault.files[fullPath] = ext === '.md' ? `# ${clean.replace(/\.(md|txt)$/i, '')}\n\n` : '';
+      const initial = ext === '.md' ? `# ${clean.replace(ALLOWED_EXT_RE, '')}\n\n` : '';
+
+      try {
+        if (state.vaultMode === 'live') {
+          await liveWriteFile(fullPath, initial);
+          await scanLiveDirectory(state.dirHandle);
+        } else {
+          if (!(fullPath in state.vault.files)) state.vault.files[fullPath] = initial;
+          await kvSet(DB_KEY, state.vault);
+          renderTree();
+        }
+        setPreview(state.activePaneIndex, false);
+        await openFile(state.activePaneIndex, fullPath);
+        const ta = paneEls[state.activePaneIndex].textarea;
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+        closeDrawerOnNarrow();
+        showToast(`생성됨: ${fullPath}`);
+      } catch (err) {
+        showToast(`생성 실패: ${err.message}`);
       }
-      persistVault(true);
-      renderTree();
-      setPreview(state.activePaneIndex, false);
-      openFile(state.activePaneIndex, fullPath);
-      const ta = paneEls[state.activePaneIndex].textarea;
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
-      closeDrawerOnNarrow();
-      showToast(`생성됨: ${fullPath}`);
     }
 
     async function createNewFolder() {
       const name = await askText({
         title: '새 폴더 만들기',
-        sub: '예: journal 또는 essays/2026',
+        sub: `위치: ${state.vaultName}/ (예: journal/2026)`,
         placeholder: '폴더 이름',
       });
       if (!name) return;
       const clean = name.replace(/^\/+|\/+$/g, '');
-      if (clean && !state.vault.folders.includes(clean)) {
-        state.vault.folders.push(clean);
-        persistVault(true);
-        renderTree();
+      if (!clean) return;
+      try {
+        if (state.vaultMode === 'live') {
+          await resolveLiveDir(clean.split('/'), true);
+          await scanLiveDirectory(state.dirHandle);
+        } else {
+          if (!state.vault.folders.includes(clean)) state.vault.folders.push(clean);
+          await kvSet(DB_KEY, state.vault);
+          renderTree();
+        }
         showToast(`폴더 생성: ${clean}`);
+      } catch (err) {
+        showToast(`폴더 생성 실패: ${err.message}`);
       }
     }
 
     async function renameFile(oldPath) {
       if (!oldPath) return;
       const next = await askText({
-        title: '파일 이름 · 경로 변경',
+        title: '노트 이름 · 폴더 경로 변경',
         sub: `현재: ${oldPath} (예: essays/새제목.md)`,
         defaultValue: oldPath,
       });
       if (!next || next === oldPath) return;
       const target = ensureExt(next.replace(/^\/+/, ''), oldPath.endsWith('.txt') ? '.txt' : '.md');
-      state.vault.files[target] = state.vault.files[oldPath];
-      delete state.vault.files[oldPath];
-      state.panes.forEach((p, idx) => {
-        if (p.path === oldPath) {
-          p.path = target;
-          paneEls[idx].filename.textContent = target;
+      try {
+        if (state.vaultMode === 'live') {
+          const content = await liveReadFile(oldPath);
+          await liveWriteFile(target, content);
+          await liveDeleteEntry(oldPath, false);
+          await scanLiveDirectory(state.dirHandle);
+        } else {
+          state.vault.files[target] = state.vault.files[oldPath];
+          delete state.vault.files[oldPath];
+          await kvSet(DB_KEY, state.vault);
+          renderTree();
         }
-      });
-      persistVault(true);
-      renderTree();
-      updateStatus();
-      showToast(`변경됨: ${target}`);
-    }
-
-    function deleteFile(filePath) {
-      if (!window.confirm(`"${filePath}" 파일을 삭제할까요?`)) return;
-      delete state.vault.files[filePath];
-      state.panes.forEach((p, idx) => {
-        if (p.path === filePath) {
-          p.path = null;
-          paneEls[idx].textarea.value = '';
-          paneEls[idx].filename.textContent = '파일 없음';
-          paneEls[idx].preview.innerHTML = '';
-        }
-      });
-      persistVault(true);
-      renderTree();
-      updateStatus();
-      showToast(`삭제됨: ${filePath}`);
-    }
-
-    function deleteFolder(folderPath) {
-      if (!window.confirm(`폴더 "${folderPath}"와 안의 파일을 모두 삭제할까요?`)) return;
-      state.vault.folders = state.vault.folders.filter(f => f !== folderPath && !f.startsWith(folderPath + '/'));
-      for (const fp of Object.keys(state.vault.files)) {
-        if (fp.startsWith(folderPath + '/')) {
-          delete state.vault.files[fp];
-          state.panes.forEach((p, idx) => {
-            if (p.path === fp) {
-              p.path = null;
-              paneEls[idx].textarea.value = '';
-              paneEls[idx].filename.textContent = '파일 없음';
-            }
-          });
-        }
+        state.panes.forEach((p, idx) => {
+          if (p.path === oldPath) {
+            p.path = target;
+            paneEls[idx].filename.textContent = target;
+          }
+        });
+        updateStatus();
+        showToast(`변경됨: ${target}`);
+      } catch (err) {
+        showToast(`변경 실패: ${err.message}`);
       }
-      persistVault(true);
-      renderTree();
-      updateStatus();
-      showToast(`폴더 삭제됨: ${folderPath}`);
+    }
+
+    async function deleteFile(filePath) {
+      if (!window.confirm(`"${filePath}" 노트를 삭제할까요?`)) return;
+      try {
+        if (state.vaultMode === 'live') {
+          await liveDeleteEntry(filePath, false);
+          await scanLiveDirectory(state.dirHandle);
+        } else {
+          delete state.vault.files[filePath];
+          await kvSet(DB_KEY, state.vault);
+          renderTree();
+        }
+        state.panes.forEach((p, idx) => {
+          if (p.path === filePath) clearPane(idx);
+        });
+        showToast(`삭제됨: ${filePath}`);
+      } catch (err) {
+        showToast(`삭제 실패: ${err.message}`);
+      }
+    }
+
+    async function deleteFolder(folderPath) {
+      if (!window.confirm(`폴더 "${folderPath}"와 안의 노트를 모두 삭제할까요?`)) return;
+      try {
+        if (state.vaultMode === 'live') {
+          await liveDeleteEntry(folderPath, true);
+          await scanLiveDirectory(state.dirHandle);
+        } else {
+          state.vault.folders = state.vault.folders.filter(f => f !== folderPath && !f.startsWith(folderPath + '/'));
+          for (const fp of Object.keys(state.vault.files)) {
+            if (fp.startsWith(folderPath + '/')) delete state.vault.files[fp];
+          }
+          await kvSet(DB_KEY, state.vault);
+          renderTree();
+        }
+        state.panes.forEach((p, idx) => {
+          if (p.path && p.path.startsWith(folderPath + '/')) clearPane(idx);
+        });
+        showToast(`폴더 삭제됨: ${folderPath}`);
+      } catch (err) {
+        showToast(`삭제 실패: ${err.message}`);
+      }
     }
 
     // =========================================================
-    // LIGHTWEIGHT SAFE MARKDOWN PREVIEW
+    // OBSIDIAN MARKDOWN PREVIEW (Frontmatter + [[Wikilinks]])
     // =========================================================
     function renderMarkdownSafe(md) {
-      const escaped = escapeHtml(md || '');
+      let body = md || '';
+      let fmHtml = '';
+
+      // Extract Obsidian YAML frontmatter
+      const fmMatch = body.match(/^---\n([\s\S]*?)\n---\n?/);
+      if (fmMatch) {
+        fmHtml = `<div class="md-frontmatter">${escapeHtml(fmMatch[1].trim())}</div>`;
+        body = body.slice(fmMatch[0].length);
+      }
+
+      const escaped = escapeHtml(body);
       const blocks = escaped.split(/\n{2,}/);
-      return blocks.map(block => {
+      const contentHtml = blocks.map(block => {
         const trimmed = block.trim();
         if (!trimmed) return '';
         if (trimmed.startsWith('```') && trimmed.endsWith('```')) {
@@ -2006,8 +2283,8 @@
         if (trimmed.startsWith('## ')) return `<h2>${inlineMd(trimmed.slice(3))}</h2>`;
         if (trimmed.startsWith('# ')) return `<h1>${inlineMd(trimmed.slice(2))}</h1>`;
         if (trimmed.startsWith('&gt; ')) {
-          const body = trimmed.split('\n').map(l => l.replace(/^&gt;\s?/, '')).join('<br />');
-          return `<blockquote>${inlineMd(body)}</blockquote>`;
+          const q = trimmed.split('\n').map(l => l.replace(/^&gt;\s?/, '')).join('<br />');
+          return `<blockquote>${inlineMd(q)}</blockquote>`;
         }
         if (trimmed.split('\n').every(l => /^[-*]\s+/.test(l))) {
           const items = trimmed.split('\n').map(l => `<li>${inlineMd(l.replace(/^[-*]\s+/, ''))}</li>`).join('');
@@ -2015,17 +2292,45 @@
         }
         return `<p>${inlineMd(trimmed.replace(/\n/g, '<br />'))}</p>`;
       }).join('');
+
+      return fmHtml + contentHtml;
     }
 
     function inlineMd(s) {
       return s
         .replace(/`([^`]+)`/g, '<code>$1</code>')
         .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, alias) => {
+          const label = alias || target;
+          return `<a class="wikilink" data-wikilink="${target}">${label}</a>`;
+        });
+    }
+
+    function resolveWikiTarget(targetName) {
+      const lower = targetName.trim().toLowerCase();
+      const paths = Object.keys(state.vault.files);
+      return paths.find(p => {
+        const noExt = p.replace(ALLOWED_EXT_RE, '').toLowerCase();
+        const base = noExt.split('/').pop();
+        return noExt === lower || base === lower || p.toLowerCase() === lower;
+      }) || null;
     }
 
     function renderPreview(paneIdx) {
-      paneEls[paneIdx].preview.innerHTML = renderMarkdownSafe(paneEls[paneIdx].textarea.value);
+      const el = paneEls[paneIdx].preview;
+      el.innerHTML = renderMarkdownSafe(paneEls[paneIdx].textarea.value);
+      el.querySelectorAll('[data-wikilink]').forEach(link => {
+        link.addEventListener('click', () => {
+          const target = link.dataset.wikilink;
+          const found = resolveWikiTarget(target);
+          if (found) {
+            openFile(paneIdx, found);
+          } else {
+            showToast(`"${target}" 노트를 Vault에서 찾지 못했습니다`);
+          }
+        });
+      });
     }
 
     function setPreview(paneIdx, on) {
@@ -2039,7 +2344,7 @@
     }
 
     // =========================================================
-    // EXPORT / SHARE / COPY / BACKUP
+    // EXPORT / SHARE / COPY
     // =========================================================
     function downloadTextFile(filename, text, mime = 'text/plain;charset=utf-8') {
       const blob = new Blob([text], { type: mime });
@@ -2058,7 +2363,7 @@
       const text = paneEls[paneIdx].textarea.value;
       const filename = p.path ? p.path.split('/').pop() : 'untitled.md';
       downloadTextFile(filename, text);
-      showToast(`저장됨: ${filename}`);
+      showToast(`내보냄: ${filename}`);
     }
 
     async function shareActiveDoc() {
@@ -2096,7 +2401,7 @@
     }
 
     // =========================================================
-    // IMPROVED TYPEWRITER CENTERING ENGINE (Accurate on Enter & Korean keep-all)
+    // TYPEWRITER CENTERING ENGINE
     // =========================================================
     const mirrorDiv = document.createElement('div');
     mirrorDiv.style.cssText = [
@@ -2171,7 +2476,7 @@
       state.split = on;
       workspace.classList.toggle('split-on', on);
       if (on && !state.panes[1].path) {
-        const paths = Object.keys(state.vault.files);
+        const paths = Object.keys(state.vault.files).sort((a, b) => a.localeCompare(b, 'ko'));
         const pick = paths.find(p => p !== state.panes[0].path) || paths[0];
         if (pick) openFile(1, pick);
       }
@@ -2200,7 +2505,7 @@
       const ta = paneEls[idx].textarea;
       const text = ta.value || '';
 
-      topFilePath.textContent = path ? `/${path}` : '/(새 문서)';
+      topFilePath.textContent = path ? `/${state.vaultName}/${path}` : `/${state.vaultName}/(새 노트)`;
       const noSpace = text.replace(/\s/g, '').length;
       const readMin = Math.max(1, Math.round(noSpace / 450));
       statusStatsEl.textContent = `${noSpace}자(전체 ${text.length}) · 약 ${readMin}분`;
@@ -2211,7 +2516,7 @@
     }
 
     // =========================================================
-    // COLUMN WIDTH CONTROL (Slider, Presets, & Pointer Drag)
+    // COLUMN WIDTH CONTROL & RESIZERS
     // =========================================================
     let widthHudTimer = null;
     function setColumnWidth(px, { full = false, showOverlay = true } = {}) {
@@ -2275,7 +2580,7 @@
       const startX = e.clientX;
       const startW = state.prefs.sidebarWidth;
       const onMove = ev => {
-        state.prefs.sidebarWidth = Math.max(180, Math.min(420, startW + (ev.clientX - startX)));
+        state.prefs.sidebarWidth = Math.max(190, Math.min(440, startW + (ev.clientX - startX)));
         document.documentElement.style.setProperty('--sidebar-width', `${state.prefs.sidebarWidth}px`);
       };
       const onUp = () => {
@@ -2321,21 +2626,21 @@
 
       ta.addEventListener('input', () => {
         triggerTypingFocus();
-        let p = state.panes[idx];
+        const p = state.panes[idx];
         if (!p.path) {
           const fallbackName = `메모-${new Date().toISOString().slice(0, 10)}.md`;
           p.path = fallbackName;
           dom.filename.textContent = fallbackName;
+          state.vault.files[fallbackName] = ta.value;
+          renderTree();
         }
-        state.vault.files[p.path] = ta.value;
-
         const otherIdx = idx === 0 ? 1 : 0;
         if (state.split && state.panes[otherIdx].path === p.path) {
           paneEls[otherIdx].textarea.value = ta.value;
           if (state.preview[otherIdx]) renderPreview(otherIdx);
         }
 
-        persistVault(false);
+        scheduleSave(idx, false);
         updateStatus();
         if (state.prefs.typewriter) scrollCaretToCenter(idx, false);
       });
@@ -2389,6 +2694,34 @@
       if (p) renameFile(p);
     });
 
+    document.getElementById('btnOpenVault').addEventListener('click', openObsidianVault);
+    document.getElementById('actOpenVault').addEventListener('click', openObsidianVault);
+    reconnectBar.addEventListener('click', reconnectPendingVault);
+    btnSwitchLocal.addEventListener('click', switchToOfflineVault);
+
+    document.getElementById('btnRefreshVault').addEventListener('click', async () => {
+      if (state.vaultMode === 'live' && state.dirHandle) {
+        await scanLiveDirectory(state.dirHandle);
+        const cur = state.panes[state.activePaneIndex].path;
+        if (cur && (cur in state.vault.files)) await openFile(state.activePaneIndex, cur);
+        showToast('Vault 폴더 새로고침 완료');
+      } else {
+        renderTree();
+        showToast('목록 새로고침됨');
+      }
+    });
+
+    document.getElementById('btnToggleAllFolders').addEventListener('click', () => {
+      const allFolders = new Set(state.vault.folders || []);
+      for (const fp of Object.keys(state.vault.files)) {
+        const parts = fp.split('/');
+        for (let i = 1; i < parts.length; i++) allFolders.add(parts.slice(0, i).join('/'));
+      }
+      state.allCollapsed = !state.allCollapsed;
+      state.collapsedFolders = state.allCollapsed ? allFolders : new Set();
+      renderTree();
+    });
+
     btnQuickTw.addEventListener('click', () => {
       state.prefs.typewriter = !state.prefs.typewriter;
       applyPrefs();
@@ -2403,7 +2736,6 @@
     btnZen.addEventListener('click', () => setZen(true));
     btnZenExit.addEventListener('click', () => setZen(false));
 
-    // Layout Popover
     widthSlider.addEventListener('input', e => {
       const val = Number(e.target.value);
       setColumnWidth(val, { full: val >= 1270, showOverlay: true });
@@ -2417,7 +2749,6 @@
     document.getElementById('rowSplitToggle').addEventListener('click', () => setSplit(!state.split));
     document.getElementById('rowZenToggle').addEventListener('click', () => setZen(!state.zen));
 
-    // Style Popover
     document.querySelectorAll('[data-theme]').forEach(btn => {
       if (btn.tagName !== 'BUTTON') return;
       btn.addEventListener('click', () => {
@@ -2466,7 +2797,6 @@
       persistPrefs();
     });
 
-    // Save / More Popover & Sidebar buttons
     document.getElementById('actCopy').addEventListener('click', () => { closePopovers(); copyActiveDoc(); });
     document.getElementById('actExport').addEventListener('click', () => { closePopovers(); exportPane(state.activePaneIndex); });
     document.getElementById('actShare').addEventListener('click', () => { closePopovers(); shareActiveDoc(); });
@@ -2475,15 +2805,13 @@
       closePopovers();
       const stamp = new Date().toISOString().slice(0, 10);
       downloadTextFile(`termwrite-backup-${stamp}.json`, JSON.stringify(state.vault, null, 2), 'application/json;charset=utf-8');
-      showToast('전체 백업 저장됨');
+      showToast('보관함 백업 저장됨');
     });
     document.getElementById('actRestore').addEventListener('click', () => { closePopovers(); backupRestoreInput.click(); });
 
     document.getElementById('btnNewMd').addEventListener('click', () => createNewFile('.md'));
     document.getElementById('btnNewTxt').addEventListener('click', () => createNewFile('.txt'));
     document.getElementById('btnNewFolder').addEventListener('click', createNewFolder);
-    document.getElementById('sideImport').addEventListener('click', () => fileImportInput.click());
-    document.getElementById('sideShare').addEventListener('click', shareActiveDoc);
 
     searchInput.addEventListener('input', e => {
       state.searchQuery = e.target.value;
@@ -2497,15 +2825,19 @@
       for (const f of files) {
         const content = await f.text();
         const name = ensureExt(f.name, '.md');
-        state.vault.files[name] = content;
+        if (state.vaultMode === 'live') {
+          await liveWriteFile(name, content);
+        } else {
+          state.vault.files[name] = content;
+        }
         lastPath = name;
       }
-      persistVault(true);
-      renderTree();
-      if (lastPath) openFile(state.activePaneIndex, lastPath);
+      if (state.vaultMode === 'live') await scanLiveDirectory(state.dirHandle);
+      else { await kvSet(DB_KEY, state.vault); renderTree(); }
+      if (lastPath) await openFile(state.activePaneIndex, lastPath);
       fileImportInput.value = '';
       closeDrawerOnNarrow();
-      showToast(`${files.length}개 파일 불러옴`);
+      showToast(`${files.length}개 파일 추가됨`);
     });
 
     backupRestoreInput.addEventListener('change', async e => {
@@ -2514,14 +2846,19 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (!parsed || typeof parsed.files !== 'object') throw new Error('형식 오류');
+        state.vaultMode = 'local';
+        state.dirHandle = null;
+        state.vaultName = parsed.name || 'Restored Vault';
         state.vault = {
+          name: state.vaultName,
           folders: Array.isArray(parsed.folders) ? parsed.folders : [],
           files: parsed.files,
         };
-        persistVault(true);
+        await kvSet(DB_KEY, state.vault);
+        updateVaultBanner();
         renderTree();
-        const first = Object.keys(state.vault.files)[0];
-        if (first) openFile(0, first);
+        const first = getFirstFilePath();
+        if (first) await openFile(0, first);
         showToast('백업 복원 완료');
       } catch {
         showToast('백업 파일 형식이 올바르지 않습니다');
@@ -2534,8 +2871,8 @@
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        persistVault(true);
-        showToast('기기에 저장됨');
+        scheduleSave(state.activePaneIndex, true);
+        showToast(state.vaultMode === 'live' ? '실제 Vault 파일에 저장됨' : '기기에 저장됨');
       } else if (mod && e.key === '\\') {
         e.preventDefault();
         state.prefs.sidebarHidden = !state.prefs.sidebarHidden;
@@ -2562,25 +2899,50 @@
     });
 
     // =========================================================
-    // INIT
+    // INIT (Restores Live Vault Handle if previously connected!)
     // =========================================================
     async function init() {
       const savedPrefs = await kvGet(PREFS_KEY);
       if (savedPrefs) Object.assign(state.prefs, savedPrefs);
 
+      // Check previously connected live Obsidian Vault handle
+      if (supportsLiveFSA) {
+        try {
+          const savedHandle = await kvGet(HANDLE_KEY);
+          if (savedHandle && typeof savedHandle.queryPermission === 'function') {
+            const perm = await savedHandle.queryPermission({ mode: 'readwrite' });
+            if (perm === 'granted') {
+              await scanLiveDirectory(savedHandle);
+              applyPrefs();
+              syncViewportHeight();
+              const first = getFirstFilePath();
+              if (first) await openFile(0, first);
+              return;
+            } else {
+              state.pendingDirHandle = savedHandle;
+              reconnectLabel.textContent = `이전 Vault: ${savedHandle.name}`;
+              reconnectBar.hidden = false;
+            }
+          }
+        } catch {}
+      }
+
       const savedVault = await kvGet(DB_KEY);
       if (savedVault && savedVault.files && Object.keys(savedVault.files).length > 0) {
         state.vault = savedVault;
+        state.vaultName = savedVault.name || 'TermWrite';
       } else {
         state.vault = JSON.parse(JSON.stringify(DEFAULT_VAULT));
+        state.vaultName = state.vault.name;
         await kvSet(DB_KEY, state.vault);
       }
 
+      updateVaultBanner();
       applyPrefs();
       syncViewportHeight();
       renderTree();
-      const first = Object.keys(state.vault.files)[0];
-      if (first) openFile(0, first);
+      const first = getFirstFilePath();
+      if (first) await openFile(0, first);
     }
 
     init();
