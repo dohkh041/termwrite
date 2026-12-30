@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1113" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TermWrite — 타잎라이터 · 터미널 글쓰기</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/DungGeunMo/DungGeunMo.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wan2land/d2coding/d2coding-subset.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --app-height: 100dvh;
+      --sidebar-width: 248px;
+      --editor-font-size: 15px;
+      --editor-line-height: 1.9;
+      --column-width: 640px;
+    }
+
+    body[data-theme="terminal"] {
+      --bg: #0F1113;
+      --bg-elev: #15181C;
+      --sidebar-bg: #121518;
+      --fg: #E3E7EB;
+      --fg-muted: #74808C;
+      --border: #242A31;
+      --accent: #4ADE80;
+      --accent-soft: rgba(74, 222, 128, 0.12);
+      --accent-border: rgba(74, 222, 128, 0.44);
+      --tw-band: rgba(74, 222, 128, 0.045);
+      --tw-line: rgba(74, 222, 128, 0.17);
+      --col-edge: rgba(255, 255, 255, 0.055);
+      --handle: rgba(227, 231, 235, 0.22);
+      --selection: rgba(74, 222, 128, 0.25);
+      --hover: rgba(255, 255, 255, 0.06);
+      --danger: #F87171;
+    }
+
+    body[data-theme="amber"] {
+      --bg: #181511;
+      --bg-elev: #201C17;
+      --sidebar-bg: #1C1814;
+      --fg: #EBE1CE;
+      --fg-muted: #8E806C;
+      --border: #2E2820;
+      --accent: #E8A848;
+      --accent-soft: rgba(232, 168, 72, 0.13);
+      --accent-border: rgba(232, 168, 72, 0.45);
+      --tw-band: rgba(232, 168, 72, 0.05);
+      --tw-line: rgba(232, 168, 72, 0.18);
+      --col-edge: rgba(255, 235, 200, 0.055);
+      --handle: rgba(235, 225, 206, 0.22);
+      --selection: rgba(232, 168, 72, 0.25);
+      --hover: rgba(255, 235, 200, 0.06);
+      --danger: #F87171;
+    }
+
+    body[data-theme="paper"] {
+      --bg: #F7F5F0;
+      --bg-elev: #EFECE5;
+      --sidebar-bg: #F1EEE7;
+      --fg: #22211E;
+      --fg-muted: #7C786F;
+      --border: #DEDAD0;
+      --accent: #C84B31;
+      --accent-soft: rgba(200, 75, 49, 0.09);
+      --accent-border: rgba(200, 75, 49, 0.38);
+      --tw-band: rgba(200, 75, 49, 0.045);
+      --tw-line: rgba(200, 75, 49, 0.16);
+      --col-edge: rgba(34, 33, 30, 0.08);
+      --handle: rgba(34, 33, 30, 0.22);
+      --selection: rgba(200, 75, 49, 0.18);
+      --hover: rgba(34, 33, 30, 0.05);
+      --danger: #DC2626;
+    }
+
+    /* Fonts — Android Webfonts + Apple Terminal fallbacks */
+    body[data-font="galmuri"] { --editor-font: "Galmuri11", "D2Coding", "Monaco", monospace; }
+    body[data-font="dunggeunmo"] { --editor-font: "DungGeunMo", "D2Coding", "Monaco", monospace; }
+    body[data-font="d2coding"] { --editor-font: "D2Coding", "Menlo", monospace; }
+    body[data-font="jetbrains"] { --editor-font: "JetBrains Mono", "Noto Sans KR", monospace; }
+    body[data-font="ibm"] { --editor-font: "IBM Plex Mono", "IBM Plex Sans KR", monospace; }
+    body[data-font="apple"] { --editor-font: "Monaco", "Menlo", ui-monospace, "D2Coding", "AppleGothic", monospace; }
+
+    body.crisp-on .editor-textarea,
+    body.crisp-on .tree-container,
+    body.crisp-on .brand-path {
+      -webkit-font-smoothing: none;
+      font-smooth: never;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "D2Coding", "JetBrains Mono", ui-monospace, monospace;
+      font-size: 13px;
+    }
+
+    .app-root {
+      display: flex;
+      flex-direction: column;
+      height: var(--app-height);
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Zen / Focus mode */
+    .app-root.zen-on .topbar,
+    .app-root.zen-on .sidebar,
+    .app-root.zen-on .sidebar-resizer,
+    .app-root.zen-on .statusbar {
+      display: none !important;
+    }
+    .zen-exit-btn {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 40;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--fg-muted);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+    .zen-exit-btn:hover { opacity: 1; color: var(--accent); border-color: var(--accent-border); }
+    .app-root.zen-on .zen-exit-btn { display: inline-flex; }
+
+    /* Topbar (Touch-friendly) */
+    .topbar {
+      min-height: 46px;
+      flex-shrink: 0;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      user-select: none;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .topbar::-webkit-scrollbar { height: 0; }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-path {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--fg);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prompt-glyph { color: var(--accent); font-weight: 700; }
+
+    .t-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      height: 32px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .t-btn.icon { width: 34px; padding: 0; font-size: 15px; }
+    .t-btn.compact { height: 28px; padding: 0 8px; font-size: 11.5px; }
+    .t-btn:hover, .t-btn:active { background: var(--hover); color: var(--fg); }
+    .t-btn.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .t-btn.accent {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .width-slider {
+      width: 92px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .width-readout {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .font-select {
+      height: 32px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .theme-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 2px;
+    }
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+    .theme-dot[data-theme="terminal"] { background: #101214; box-shadow: inset 0 0 0 3px #4ADE80; }
+    .theme-dot[data-theme="amber"] { background: #181511; box-shadow: inset 0 0 0 3px #E8A848; }
+    .theme-dot[data-theme="paper"] { background: #F7F5F0; box-shadow: inset 0 0 0 3px #C84B31; }
+    .theme-dot.active { border-color: var(--fg); transform: scale(1.12); }
+
+    /* Main Layout */
+    .main-layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar & Mobile/Portrait Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 25;
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      overflow: hidden;
+      z-index: 30;
+    }
+    .app-root.sidebar-hidden .sidebar,
+    .app-root.sidebar-hidden .sidebar-resizer {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 46px;
+        bottom: 0;
+        left: 0;
+        width: min(82vw, 300px);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.45);
+      }
+      .sidebar-resizer { display: none !important; }
+      .app-root:not(.sidebar-hidden) .drawer-backdrop {
+        display: block;
+      }
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+    }
+    .vault-title {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--fg-muted);
+      font-weight: 600;
+    }
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-io {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tree-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tree-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 34px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--fg);
+      opacity: 0.82;
+    }
+    .tree-row:hover { background: var(--hover); opacity: 1; }
+    .tree-row.folder-row { color: var(--fg-muted); font-size: 12px; }
+    .tree-row.active-left, .tree-row.active-right {
+      background: var(--accent-soft);
+      color: var(--accent);
+      opacity: 1;
+    }
+    .tree-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tree-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tree-ext { font-size: 10.5px; opacity: 0.52; flex-shrink: 0; }
+    .tree-badge {
+      font-size: 9.5px;
+      padding: 0 4px;
+      border-radius: 3px;
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .tree-acts {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .tree-act-btn {
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      cursor: pointer;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tree-act-btn:hover { background: var(--bg); color: var(--fg); }
+    .tree-act-btn.del:hover { color: var(--danger); }
+    .tree-children { padding-left: 14px; }
+    .tree-children.collapsed { display: none; }
+
+    .sidebar-resizer {
+      width: 5px;
+      cursor: col-resize;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+    .sidebar-resizer:hover, .sidebar-resizer.dragging { background: var(--accent-border); }
+
+    /* Workspace & Split View */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      position: relative;
+      background: var(--bg);
+    }
+    .editor-pane {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .secondary-pane, .split-resizer { display: none; }
+    .workspace.split-on .secondary-pane { display: flex; }
+    .workspace.split-on .split-resizer {
+      display: block;
+      width: 6px;
+      cursor: col-resize;
+      background: var(--border);
+      flex-shrink: 0;
+      touch-action: none;
+    }
+    .workspace.split-on .split-resizer:hover,
+    .workspace.split-on .split-resizer.dragging {
+      background: var(--accent);
+    }
+
+    .pane-header {
+      height: 34px;
+      flex-shrink: 0;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      user-select: none;
+    }
+    .workspace.split-on .pane-header { display: flex; }
+    .editor-pane.active-pane .pane-header { color: var(--fg); }
+    .pane-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      margin-right: 6px;
+    }
+    .editor-pane.active-pane .pane-tag {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .pane-title-wrap {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .pane-filename {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Canvas, Resizable Column & Typewriter Center Guide */
+    .pane-canvas {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0 16px;
+    }
+
+    .tw-guide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    body.tw-on .editor-pane.active-pane .tw-guide { opacity: 1; }
+    .tw-notch {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-size: 12px;
+      opacity: 0.75;
+    }
+    .tw-band {
+      height: calc(var(--editor-font-size) * var(--editor-line-height) + 6px);
+      background: var(--tw-band);
+      border-top: 1px dashed var(--tw-line);
+      border-bottom: 1px dashed var(--tw-line);
+    }
+
+    .width-toast {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 6;
+      background: var(--bg-elev);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s;
+    }
+    .width-toast.visible { opacity: 1; }
+
+    .column-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--column-width);
+      height: 100%;
+      display: flex;
+      border-left: 1px solid var(--col-edge);
+      border-right: 1px solid var(--col-edge);
+    }
+    body.full-width .column-shell {
+      max-width: 100%;
+      border-left-color: transparent;
+      border-right-color: transparent;
+    }
+
+    /* Touch & Mouse Friendly Drag Handles */
+    .col-handle {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 84px;
+      cursor: ew-resize;
+      z-index: 5;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .col-handle::after {
+      content: "";
+      width: 4px;
+      height: 48px;
+      border-radius: 4px;
+      background: var(--handle);
+      opacity: 0.5;
+      transition: opacity 0.14s, background 0.14s, height 0.14s;
+    }
+    .col-handle:hover::after,
+    .col-handle.dragging::after {
+      opacity: 1;
+      background: var(--accent);
+      height: 68px;
+    }
+    .col-handle.left { left: -9px; }
+    .col-handle.right { right: -9px; }
+
+    .editor-textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--fg);
+      caret-color: var(--accent);
+      font-family: var(--editor-font);
+      font-size: var(--editor-font-size);
+      line-height: var(--editor-line-height);
+      padding: 36px 22px 80px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      tab-size: 2;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      position: relative;
+      z-index: 3;
+    }
+    .editor-textarea::placeholder { color: var(--fg-muted); opacity: 0.55; }
+    .editor-textarea::selection { background: var(--selection); }
+
+    /* Status Bar */
+    .statusbar {
+      height: 30px;
+      flex-shrink: 0;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      color: var(--fg-muted);
+      user-select: none;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 5px;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-box {
+      width: 360px;
+      max-width: 100%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .modal-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .modal-sub { font-size: 11.5px; color: var(--fg-muted); margin-bottom: 10px; }
+    .modal-input {
+      width: 100%;
+      height: 38px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .modal-input:focus { border-color: var(--accent-border); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-elev);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 70;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+    .toast[hidden] { display: none; }
+  </style>
+</head>
+<body data-theme="terminal" data-font="galmuri" class="crisp-on tw-on">
+  <div class="app-root" id="appRoot">
+    <button class="zen-exit-btn" id="btnZenExit">집중모드 해제</button>
+
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="tb-group">
+        <button class="t-btn icon" id="btnSidebar" title="폴더 열기/닫기 (⌘\)">☰</button>
+        <div class="brand-path">
+          <span class="prompt-glyph">~</span>
+          <span id="topFilePath">/시작하기.md</span>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <button class="t-btn compact" data-width="375">폰</button>
+        <button class="t-btn compact" data-width="520">수첩</button>
+        <button class="t-btn compact" data-width="660">문고</button>
+        <button class="t-btn compact" data-width="860">와이드</button>
+        <button class="t-btn compact" data-width="10000">전체</button>
+        <input type="range" id="widthSlider" class="width-slider" min="320" max="1280" step="10" value="640" aria-label="글쓰기 폭" />
+        <span class="width-readout" id="widthReadout">640px</span>
+      </div>
+
+      <div class="tb-group">
+        <button class="t-btn compact active" id="btnTw" title="타잎라이터 중앙 고정 (Alt+T)">중앙고정</button>
+        <button class="t-btn compact" id="btnSplit" title="스플릿 뷰 (Alt+S)">스플릿</button>
+        <button class="t-btn compact" id="btnZen" title="방해 요소 숨기기">집중</button>
+
+        <span class="sep"></span>
+
+        <select id="fontSelect" class="font-select" aria-label="폰트 선택">
+          <option value="galmuri">갈무리11 (선명 도트)</option>
+          <option value="dunggeunmo">둥근모꼴 (레트로 도트)</option>
+          <option value="d2coding">D2Coding (한글 고정폭)</option>
+          <option value="apple">Monaco (애플 터미널)</option>
+          <option value="jetbrains">JetBrains 터미널</option>
+          <option value="ibm">IBM Plex Mono</option>
+        </select>
+        <button class="t-btn compact active" id="btnCrisp" title="도트 선명화">도트</button>
+        <button class="t-btn compact" id="btnFontDec">−</button>
+        <span id="fontSizeLabel" style="min-width:20px;text-align:center;color:var(--fg-muted);font-size:11.5px;">15</span>
+        <button class="t-btn compact" id="btnFontInc">+</button>
+
+        <span class="sep"></span>
+
+        <div class="theme-dots">
+          <button class="theme-dot active" data-theme="terminal" title="터미널 다크"></button>
+          <button class="theme-dot" data-theme="amber" title="웜 앰버"></button>
+          <button class="theme-dot" data-theme="paper" title="페이퍼"></button>
+        </div>
+
+        <span class="sep"></span>
+
+        <button class="t-btn compact" id="btnCopy">복사</button>
+        <button class="t-btn compact accent" id="btnExport">파일 저장</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="main-layout">
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+      <!-- Obsidian-style Folder Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <span class="vault-title">OFFLINE VAULT</span>
+          <span id="fileCountLabel" style="font-size:11px;color:var(--fg-muted);">0 files</span>
+        </div>
+
+        <div class="sidebar-actions">
+          <button class="t-btn compact" id="btnNewMd">+ .md</button>
+          <button class="t-btn compact" id="btnNewTxt">+ .txt</button>
+          <button class="t-btn compact" id="btnNewFolder">+ 폴더</button>
+        </div>
+
+        <div class="tree-container" id="treeContainer"></div>
+
+        <div class="sidebar-io">
+          <button class="t-btn compact" id="btnImportFile">.md/.txt 열기</button>
+          <button class="t-btn compact" id="btnShareDoc">공유 / 내보내기</button>
+          <button class="t-btn compact" id="btnBackupAll">전체 백업</button>
+          <button class="t-btn compact" id="btnRestoreAll">백업 복원</button>
+        </div>
+      </aside>
+
+      <div class="sidebar-resizer" id="sidebarResizer"></div>
+
+      <!-- Editor Workspace -->
+      <main class="workspace" id="workspace">
+        <section class="editor-pane active-pane" data-pane="0" id="pane0">
+          <div class="pane-header">
+            <div class="pane-title-wrap">
+              <span class="pane-tag">L</span>
+              <span class="pane-filename" data-role="filename">시작하기.md</span>
+            </div>
+            <button class="t-btn compact" data-action="export">저장</button>
+          </div>
+
+          <div class="pane-canvas">
+            <div class="tw-guide" aria-hidden="true">
+              <span class="tw-notch">▸</span>
+              <div class="tw-band"></div>
+            </div>
+            <div class="width-toast" data-role="widthToast">640px</div>
+
+            <div class="column-shell" data-role="columnShell">
+              <div class="col-handle left" data-side="left"></div>
+              <div class="col-handle right" data-side="right"></div>
+              <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="여기에 자유롭게 글을 써 보세요..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <div class="split-resizer" id="splitResizer"></div>
+
+        <section class="editor-pane secondary-pane" data-pane="1" id="pane1">
+          <div class="pane-header">
+            <div class="pane-title-wrap">
+              <span class="pane-tag">R</span>
+              <span class="pane-filename" data-role="filename">참고 문서</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="t-btn compact" data-action="export">저장</button>
+              <button class="t-btn compact" data-action="close-split">×</button>
+            </div>
+          </div>
+
+          <div class="pane-canvas">
+            <div class="tw-guide" aria-hidden="true">
+              <span class="tw-notch">▸</span>
+              <div class="tw-band"></div>
+            </div>
+            <div class="width-toast" data-role="widthToast">640px</div>
+
+            <div class="column-shell" data-role="columnShell">
+              <div class="col-handle left" data-side="left"></div>
+              <div class="col-handle right" data-side="right"></div>
+              <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="스플릿 뷰 보조 창입니다. 이 창을 터치한 뒤 사이드바에서 문서를 선택하세요."></textarea>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-group">
+        <span id="saveStatus"><span class="status-dot"></span>기기에 자동 저장됨</span>
+      </div>
+      <div class="status-group">
+        <span id="statusStats">0자 · 0단어</span>
+        <span id="statusCursor">Ln 1, Col 1</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="fileImportInput" accept=".md,.txt,text/markdown,text/plain" multiple hidden />
+  <input type="file" id="backupRestoreInput" accept=".json,application/json" hidden />
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-title" id="modalTitle">새 파일</div>
+      <div class="modal-sub" id="modalSub"></div>
+      <input type="text" class="modal-input" id="modalInput" autocomplete="off" spellcheck="false" />
+      <div class="modal-actions">
+        <button class="t-btn compact" id="modalCancel">취소</button>
+        <button class="t-btn compact accent" id="modalConfirm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    const DB_KEY = 'termwrite:tablet:vault:v1';
+    const PREFS_KEY = 'termwrite:tablet:prefs:v1';
+
+    const DEFAULT_VAULT = {
+      folders: ['essays', 'scraps'],
+      files: {
+        '01-시작하기.md': `# TermWrite 태블릿 단독판\n\n서버나 인터넷 없이 안드로이드 태블릿·폰·PC 어디서든 바로 글을 쓸 수 있는 버전입니다.\n\n## 사용 팁\n\n- **자동 저장**: 작성한 글은 기기 브라우저 저장소에 즉시 자동 저장됩니다.\n- **실제 .md / .txt 저장**: 상단 \`파일 저장\` 또는 사이드바 \`공유 / 내보내기\`를 누르면 기기 다운로드 폴더나 구글 드라이브·옵시디언 등으로 바로 보낼 수 있습니다.\n- **글쓰기 폭 조절**: 상단 \`폰 / 수첩 / 문고 / 와이드 / 전체\` 버튼을 누르거나, 본문 좌우의 손잡이를 손가락으로 끌어 폭을 자유롭게 조절해 보세요.\n- **타잎라이터 중앙 고정**: 켜두면 쓰고 있는 줄이 키보드 위 화면 정중앙에 계속 머뭅니다.\n- **집중 모드**: 상단 \`집중\` 버튼을 누르면 메뉴가 모두 사라지고 글쓰기 화면만 남습니다.\n`,
+        'essays/새벽의-문장들.md': `# 새벽의 문장들\n\n화려한 서식 도구와 메뉴가 화면을 가득 채우면, 문장을 쓰기도 전에 편집자 모드가 먼저 켜진다.\n\n반면 터미널 같은 고정폭 화면에는 오직 지금 쓰고 있는 줄만 남는다. 커서가 화면 한가운데 머물 때, 생각은 위아래로 흩어지지 않고 그대로 다음 단어로 이어진다.\n\n오늘 떠오른 생각을 이 아래부터 자유롭게 적어 보세요.\n`,
+        'scraps/참고-메모.txt': `// 스플릿 뷰 참고 메모 (.txt)\n\n- 태블릿을 가로로 두고 상단 [스플릿]을 켜면 왼쪽에 초안, 오른쪽에 메모를 띄워두고 쓸 수 있습니다.\n- 안드로이드 크롬 메뉴에서 [홈 화면에 추가]를 누르면 전체화면 앱처럼 실행됩니다.\n`
+      }
+    };
+
+    const state = {
+      vault: { folders: [], files: {} },
+      collapsedFolders: new Set(),
+      activePaneIndex: 0,
+      split: false,
+      zen: false,
+      panes: [
+        { index: 0, path: null },
+        { index: 1, path: null },
+      ],
+      prefs: {
+        theme: 'terminal',
+        font: /Macintosh|Mac OS X/.test(navigator.userAgent) ? 'apple' : 'galmuri',
+        crisp: true,
+        fontSize: 15,
+        columnWidth: 640,
+        fullWidth: false,
+        typewriter: true,
+        sidebarHidden: window.innerWidth <= 820,
+        sidebarWidth: 248,
+      },
+    };
+
+    // Safe Storage Wrapper (works on https://, localhost, and file://)
+    let idbPromise = null;
+    function openIDB() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('no idb'));
+        try {
+          const req = indexedDB.open('TermWriteOfflineDB', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('kv')) {
+              req.result.createObjectStore('kv');
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (e) {
+          reject(e);
+        }
+      });
+      return idbPromise;
+    }
+
+    async function kvGet(key) {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+    }
+
+    async function kvSet(key, val) {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // memory-only fallback
+        }
+      }
+    }
+
+    // DOM refs
+    const appRoot = document.getElementById('appRoot');
+    const workspace = document.getElementById('workspace');
+    const treeContainer = document.getElementById('treeContainer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const topFilePath = document.getElementById('topFilePath');
+    const fileCountLabel = document.getElementById('fileCountLabel');
+    const saveStatusEl = document.getElementById('saveStatus');
+    const statusStatsEl = document.getElementById('statusStats');
+    const statusCursorEl = document.getElementById('statusCursor');
+
+    const btnSidebar = document.getElementById('btnSidebar');
+    const btnTw = document.getElementById('btnTw');
+    const btnSplit = document.getElementById('btnSplit');
+    const btnZen = document.getElementById('btnZen');
+    const btnZenExit = document.getElementById('btnZenExit');
+    const btnCrisp = document.getElementById('btnCrisp');
+    const fontSelect = document.getElementById('fontSelect');
+    const btnFontDec = document.getElementById('btnFontDec');
+    const btnFontInc = document.getElementById('btnFontInc');
+    const fontSizeLabel = document.getElementById('fontSizeLabel');
+    const widthSlider = document.getElementById('widthSlider');
+    const widthReadout = document.getElementById('widthReadout');
+    const btnCopy = document.getElementById('btnCopy');
+    const btnExport = document.getElementById('btnExport');
+    const btnNewMd = document.getElementById('btnNewMd');
+    const btnNewTxt = document.getElementById('btnNewTxt');
+    const btnNewFolder = document.getElementById('btnNewFolder');
+    const btnImportFile = document.getElementById('btnImportFile');
+    const btnShareDoc = document.getElementById('btnShareDoc');
+    const btnBackupAll = document.getElementById('btnBackupAll');
+    const btnRestoreAll = document.getElementById('btnRestoreAll');
+    const fileImportInput = document.getElementById('fileImportInput');
+    const backupRestoreInput = document.getElementById('backupRestoreInput');
+
+    const toastEl = document.getElementById('toast');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSub = document.getElementById('modalSub');
+    const modalInput = document.getElementById('modalInput');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalConfirm = document.getElementById('modalConfirm');
+
+    const paneEls = [0, 1].map(i => {
+      const root = document.getElementById(`pane${i}`);
+      return {
+        root,
+        filename: root.querySelector('[data-role="filename"]'),
+        widthToast: root.querySelector('[data-role="widthToast"]'),
+        columnShell: root.querySelector('[data-role="columnShell"]'),
+        textarea: root.querySelector('[data-role="textarea"]'),
+      };
+    });
+
+    // VisualViewport sync for Android on-screen keyboard!
+    function syncViewportHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${Math.round(h)}px`);
+      updateTypewriterPadding();
+      if (state.prefs.typewriter) {
+        requestAnimationFrame(() => scrollCaretToCenter(state.activePaneIndex, false));
+      }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+    }
+    window.addEventListener('resize', syncViewportHeight);
+
+    // Toast & Modal
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2000);
+    }
+
+    function askText({ title, sub = '', defaultValue = '', placeholder = '' }) {
+      return new Promise(resolve => {
+        modalTitle.textContent = title;
+        modalSub.textContent = sub;
+        modalInput.value = defaultValue;
+        modalInput.placeholder = placeholder;
+        modalBackdrop.hidden = false;
+        modalInput.focus();
+        const dotIdx = defaultValue.lastIndexOf('.');
+        if (dotIdx > 0) modalInput.setSelectionRange(0, dotIdx);
+        else modalInput.select();
+
+        const done = val => {
+          modalBackdrop.hidden = true;
+          modalConfirm.removeEventListener('click', onOk);
+          modalCancel.removeEventListener('click', onNo);
+          modalInput.removeEventListener('keydown', onKey);
+          modalBackdrop.removeEventListener('click', onBg);
+          resolve(val);
+        };
+        const onOk = () => done(modalInput.value.trim() || null);
+        const onNo = () => done(null);
+        const onBg = e => { if (e.target === modalBackdrop) done(null); };
+        const onKey = e => {
+          if (e.key === 'Enter') { e.preventDefault(); onOk(); }
+          if (e.key === 'Escape') { e.preventDefault(); onNo(); }
+        };
+        modalConfirm.addEventListener('click', onOk);
+        modalCancel.addEventListener('click', onNo);
+        modalInput.addEventListener('keydown', onKey);
+        modalBackdrop.addEventListener('click', onBg);
+      });
+    }
+
+    // Preferences
+    function applyPrefs() {
+      const p = state.prefs;
+      document.body.dataset.theme = p.theme;
+      document.body.dataset.font = p.font;
+      document.body.classList.toggle('crisp-on', p.crisp);
+      document.body.classList.toggle('tw-on', p.typewriter);
+      document.body.classList.toggle('full-width', p.fullWidth);
+      appRoot.classList.toggle('sidebar-hidden', p.sidebarHidden);
+
+      document.documentElement.style.setProperty('--editor-font-size', `${p.fontSize}px`);
+      document.documentElement.style.setProperty('--column-width', `${p.columnWidth}px`);
+      document.documentElement.style.setProperty('--sidebar-width', `${p.sidebarWidth}px`);
+
+      fontSelect.value = p.font;
+      fontSizeLabel.textContent = String(p.fontSize);
+      btnCrisp.classList.toggle('active', p.crisp);
+      btnTw.classList.toggle('active', p.typewriter);
+      btnSidebar.classList.toggle('active', !p.sidebarHidden);
+
+      document.querySelectorAll('.theme-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.theme === p.theme);
+      });
+
+      widthSlider.value = p.fullWidth ? 1280 : p.columnWidth;
+      widthReadout.textContent = p.fullWidth ? '전체' : `${p.columnWidth}px`;
+      document.querySelectorAll('[data-width]').forEach(btn => {
+        const val = Number(btn.dataset.width);
+        const active = p.fullWidth ? val >= 9999 : (!p.fullWidth && Math.abs(val - p.columnWidth) <= 15);
+        btn.classList.toggle('active', active);
+      });
+
+      updateTypewriterPadding();
+    }
+
+    function persistPrefs() { kvSet(PREFS_KEY, state.prefs); }
+
+    let saveVaultTimer = null;
+    function persistVault(immediate = false) {
+      saveStatusEl.innerHTML = '<span class="status-dot"></span>저장 중...';
+      const doSave = async () => {
+        await kvSet(DB_KEY, state.vault);
+        saveStatusEl.innerHTML = '<span class="status-dot"></span>기기에 자동 저장됨';
+      };
+      clearTimeout(saveVaultTimer);
+      if (immediate) doSave();
+      else saveVaultTimer = setTimeout(doSave, 280);
+    }
+
+    // Build Hierarchical Tree from flat paths
+    function buildTreeModel() {
+      const root = { folders: new Map(), files: [] };
+
+      const ensureFolder = folderPath => {
+        const parts = folderPath.split('/').filter(Boolean);
+        let cur = root;
+        let acc = '';
+        for (const part of parts) {
+          acc = acc ? `${acc}/${part}` : part;
+          if (!cur.folders.has(part)) {
+            cur.folders.set(part, { name: part, path: acc, folders: new Map(), files: [] });
+          }
+          cur = cur.folders.get(part);
+        }
+        return cur;
+      };
+
+      for (const f of state.vault.folders || []) {
+        ensureFolder(f);
+      }
+      for (const filePath of Object.keys(state.vault.files)) {
+        const idx = filePath.lastIndexOf('/');
+        const dir = idx >= 0 ? filePath.slice(0, idx) : '';
+        const name = idx >= 0 ? filePath.slice(idx + 1) : filePath;
+        const container = dir ? ensureFolder(dir) : root;
+        const extMatch = name.match(/\.(md|txt)$/i);
+        const ext = extMatch ? extMatch[0].toLowerCase() : '.md';
+        container.files.push({ name, ext, path: filePath });
+      }
+      return root;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderTree() {
+      treeContainer.innerHTML = '';
+      const allFilePaths = Object.keys(state.vault.files);
+      fileCountLabel.textContent = `${allFilePaths.length} files`;
+
+      const model = buildTreeModel();
+      const frag = document.createDocumentFragment();
+      renderTreeNode(model, frag);
+      treeContainer.appendChild(frag);
+    }
+
+    function renderTreeNode(node, parentEl) {
+      const folders = Array.from(node.folders.values()).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const files = [...node.files].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+      for (const folder of folders) {
+        const collapsed = state.collapsedFolders.has(folder.path);
+        const row = document.createElement('div');
+        row.className = 'tree-row folder-row';
+        row.innerHTML = `
+          <div class="tree-main">
+            <span>${collapsed ? '▸' : '▾'}</span>
+            <span class="tree-name">${escapeHtml(folder.name)}</span>
+          </div>
+          <div class="tree-acts">
+            <button class="tree-act-btn" data-act="new-md" title="이 폴더에 새 파일">+</button>
+            <button class="tree-act-btn del" data-act="del-folder" title="폴더 삭제">×</button>
+          </div>
+        `;
+        row.addEventListener('click', e => {
+          const btn = e.target.closest('[data-act]');
+          if (btn) {
+            e.stopPropagation();
+            if (btn.dataset.act === 'new-md') createNewFile('.md', folder.path);
+            if (btn.dataset.act === 'del-folder') deleteFolder(folder.path);
+            return;
+          }
+          if (state.collapsedFolders.has(folder.path)) state.collapsedFolders.delete(folder.path);
+          else state.collapsedFolders.add(folder.path);
+          renderTree();
+        });
+        parentEl.appendChild(row);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'tree-children' + (collapsed ? ' collapsed' : '');
+        renderTreeNode(folder, wrap);
+        parentEl.appendChild(wrap);
+      }
+
+      for (const file of files) {
+        const inL = state.panes[0].path === file.path;
+        const inR = state.split && state.panes[1].path === file.path;
+        const base = file.name.replace(/\.(md|txt)$/i, '');
+        let badges = '';
+        if (state.split && inL) badges += '<span class="tree-badge">L</span>';
+        if (state.split && inR) badges += '<span class="tree-badge">R</span>';
+
+        const row = document.createElement('div');
+        row.className = 'tree-row' + (inL ? ' active-left' : '') + (inR ? ' active-right' : '');
+        row.innerHTML = `
+          <div class="tree-main">
+            <span class="tree-name">${escapeHtml(base)}</span>
+            <span class="tree-ext">${escapeHtml(file.ext)}</span>
+            ${badges}
+          </div>
+          <div class="tree-acts">
+            <button class="tree-act-btn" data-act="split" title="오른쪽 창에 열기">◫</button>
+            <button class="tree-act-btn" data-act="rename" title="이름 변경">✎</button>
+            <button class="tree-act-btn del" data-act="delete" title="삭제">×</button>
+          </div>
+        `;
+        row.addEventListener('click', e => {
+          const btn = e.target.closest('[data-act]');
+          if (btn) {
+            e.stopPropagation();
+            if (btn.dataset.act === 'split') {
+              setSplit(true);
+              openFile(1, file.path);
+              closeDrawerOnNarrow();
+            } else if (btn.dataset.act === 'rename') {
+              renameFile(file.path);
+            } else if (btn.dataset.act === 'delete') {
+              deleteFile(file.path);
+            }
+            return;
+          }
+          openFile(state.activePaneIndex, file.path);
+          closeDrawerOnNarrow();
+        });
+        parentEl.appendChild(row);
+      }
+    }
+
+    function closeDrawerOnNarrow() {
+      if (window.innerWidth <= 820) {
+        state.prefs.sidebarHidden = true;
+        applyPrefs();
+        persistPrefs();
+      }
+    }
+
+    // File Ops
+    function ensureExt(name, fallback) {
+      return /\.(md|txt)$/i.test(name) ? name : name + fallback;
+    }
+
+    function openFile(paneIdx, filePath) {
+      if (!(filePath in state.vault.files)) return;
+      state.panes[paneIdx].path = filePath;
+      const dom = paneEls[paneIdx];
+      dom.textarea.value = state.vault.files[filePath];
+      dom.filename.textContent = filePath;
+      setActivePane(paneIdx);
+      renderTree();
+      updateStatus();
+      dom.textarea.setSelectionRange(0, 0);
+      if (state.prefs.typewriter) scrollCaretToCenter(paneIdx, false);
+      else dom.textarea.scrollTop = 0;
+    }
+
+    async function createNewFile(ext = '.md', folder = '') {
+      const today = new Date().toISOString().slice(0, 10);
+      const name = await askText({
+        title: `새 ${ext} 파일`,
+        sub: folder ? `폴더: ${folder}/` : '루트 폴더에 생성',
+        defaultValue: `${today}-글${ext}`,
+      });
+      if (!name) return;
+      const clean = ensureExt(name.replace(/^\/+/, ''), ext);
+      const fullPath = folder ? `${folder}/${clean}` : clean;
+      if (!(fullPath in state.vault.files)) {
+        state.vault.files[fullPath] = ext === '.md' ? `# ${clean.replace(/\.(md|txt)$/i, '')}\n\n` : '';
+      }
+      persistVault(true);
+      renderTree();
+      openFile(state.activePaneIndex, fullPath);
+      const ta = paneEls[state.activePaneIndex].textarea;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      closeDrawerOnNarrow();
+      showToast(`생성됨: ${fullPath}`);
+    }
+
+    async function createNewFolder() {
+      const name = await askText({
+        title: '새 폴더 만들기',
+        sub: '예: journal 또는 essays/2026',
+        placeholder: '폴더 이름',
+      });
+      if (!name) return;
+      const clean = name.replace(/^\/+|\/+$/g, '');
+      if (clean && !state.vault.folders.includes(clean)) {
+        state.vault.folders.push(clean);
+        persistVault(true);
+        renderTree();
+        showToast(`폴더 생성: ${clean}`);
+      }
+    }
+
+    async function renameFile(oldPath) {
+      const next = await askText({
+        title: '파일 이름 변경',
+        sub: `현재: ${oldPath}`,
+        defaultValue: oldPath,
+      });
+      if (!next || next === oldPath) return;
+      const target = ensureExt(next.replace(/^\/+/, ''), oldPath.endsWith('.txt') ? '.txt' : '.md');
+      state.vault.files[target] = state.vault.files[oldPath];
+      delete state.vault.files[oldPath];
+      state.panes.forEach((p, idx) => {
+        if (p.path === oldPath) {
+          p.path = target;
+          paneEls[idx].filename.textContent = target;
+        }
+      });
+      persistVault(true);
+      renderTree();
+      updateStatus();
+      showToast(`이름 변경: ${target}`);
+    }
+
+    function deleteFile(filePath) {
+      if (!window.confirm(`"${filePath}" 파일을 삭제할까요?`)) return;
+      delete state.vault.files[filePath];
+      state.panes.forEach((p, idx) => {
+        if (p.path === filePath) {
+          p.path = null;
+          paneEls[idx].textarea.value = '';
+          paneEls[idx].filename.textContent = '파일 없음';
+        }
+      });
+      persistVault(true);
+      renderTree();
+      updateStatus();
+      showToast(`삭제됨: ${filePath}`);
+    }
+
+    function deleteFolder(folderPath) {
+      if (!window.confirm(`폴더 "${folderPath}"와 안의 파일을 모두 삭제할까요?`)) return;
+      state.vault.folders = state.vault.folders.filter(f => f !== folderPath && !f.startsWith(folderPath + '/'));
+      for (const fp of Object.keys(state.vault.files)) {
+        if (fp.startsWith(folderPath + '/')) {
+          delete state.vault.files[fp];
+          state.panes.forEach((p, idx) => {
+            if (p.path === fp) {
+              p.path = null;
+              paneEls[idx].textarea.value = '';
+              paneEls[idx].filename.textContent = '파일 없음';
+            }
+          });
+        }
+      }
+      persistVault(true);
+      renderTree();
+      updateStatus();
+      showToast(`폴더 삭제됨: ${folderPath}`);
+    }
+
+    // Export / Share / Import / Backup
+    function downloadTextFile(filename, text, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportPane(paneIdx) {
+      const p = state.panes[paneIdx];
+      const text = paneEls[paneIdx].textarea.value;
+      const filename = p.path ? p.path.split('/').pop() : 'untitled.md';
+      downloadTextFile(filename, text);
+      showToast(`파일 저장됨: ${filename}`);
+    }
+
+    async function shareActiveDoc() {
+      const idx = state.activePaneIndex;
+      const p = state.panes[idx];
+      const text = paneEls[idx].textarea.value;
+      const filename = p.path ? p.path.split('/').pop() : 'untitled.md';
+      if (navigator.share) {
+        try {
+          const file = new File([text], filename, { type: 'text/plain' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: filename, files: [file] });
+            return;
+          }
+          await navigator.share({ title: filename, text });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      exportPane(idx);
+    }
+
+    async function copyActiveDoc() {
+      const text = paneEls[state.activePaneIndex].textarea.value || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`전체 복사됨 (${text.length}자)`);
+      } catch {
+        const ta = paneEls[state.activePaneIndex].textarea;
+        ta.select();
+        document.execCommand('copy');
+        showToast('전체 복사됨');
+      }
+    }
+
+    // Typewriter Centering Engine
+    const mirrorDiv = document.createElement('div');
+    mirrorDiv.style.cssText = [
+      'position:fixed', 'top:-9999px', 'left:-9999px', 'visibility:hidden',
+      'pointer-events:none', 'white-space:pre-wrap', 'word-wrap:break-word',
+      'overflow-wrap:break-word', 'box-sizing:border-box'
+    ].join(';');
+    document.body.appendChild(mirrorDiv);
+
+    function updateTypewriterPadding() {
+      paneEls.forEach(dom => {
+        const ta = dom.textarea;
+        if (state.prefs.typewriter) {
+          const h = ta.clientHeight || 420;
+          const half = Math.max(70, Math.floor(h / 2) - Math.round(state.prefs.fontSize * 0.95));
+          ta.style.paddingTop = `${half}px`;
+          ta.style.paddingBottom = `${half}px`;
+        } else {
+          ta.style.paddingTop = '32px';
+          ta.style.paddingBottom = '90px';
+        }
+      });
+    }
+
+    function getCaretPixelY(textarea) {
+      const cs = window.getComputedStyle(textarea);
+      mirrorDiv.style.width = `${textarea.clientWidth}px`;
+      mirrorDiv.style.fontFamily = cs.fontFamily;
+      mirrorDiv.style.fontSize = cs.fontSize;
+      mirrorDiv.style.lineHeight = cs.lineHeight;
+      mirrorDiv.style.paddingTop = cs.paddingTop;
+      mirrorDiv.style.paddingRight = cs.paddingRight;
+      mirrorDiv.style.paddingBottom = cs.paddingBottom;
+      mirrorDiv.style.paddingLeft = cs.paddingLeft;
+      mirrorDiv.style.tabSize = cs.tabSize;
+
+      const pos = textarea.selectionStart || 0;
+      mirrorDiv.textContent = textarea.value.slice(0, pos);
+      const marker = document.createElement('span');
+      marker.textContent = '\u200b';
+      mirrorDiv.appendChild(marker);
+
+      const lineH = parseFloat(cs.lineHeight) || (state.prefs.fontSize * 1.9);
+      return { y: marker.offsetTop, lineHeight: lineH };
+    }
+
+    function scrollCaretToCenter(paneIdx, smooth = false) {
+      if (!state.prefs.typewriter) return;
+      const ta = paneEls[paneIdx].textarea;
+      const { y, lineHeight } = getCaretPixelY(ta);
+      const target = Math.max(0, y - (ta.clientHeight / 2) + (lineHeight / 2));
+      if (smooth) ta.scrollTo({ top: target, behavior: 'smooth' });
+      else ta.scrollTop = target;
+    }
+
+    // Active pane, split, status
+    function setActivePane(idx) {
+      state.activePaneIndex = idx;
+      paneEls.forEach((d, i) => d.root.classList.toggle('active-pane', i === idx));
+      updateStatus();
+    }
+
+    function setSplit(on) {
+      state.split = on;
+      workspace.classList.toggle('split-on', on);
+      btnSplit.classList.toggle('active', on);
+      if (on && !state.panes[1].path) {
+        const paths = Object.keys(state.vault.files);
+        const pick = paths.find(p => p !== state.panes[0].path) || paths[0];
+        if (pick) openFile(1, pick);
+      }
+      if (!on && state.activePaneIndex === 1) setActivePane(0);
+      renderTree();
+      requestAnimationFrame(() => {
+        updateTypewriterPadding();
+        if (state.prefs.typewriter) scrollCaretToCenter(state.activePaneIndex, false);
+      });
+    }
+
+    function updateStatus() {
+      const idx = state.activePaneIndex;
+      const path = state.panes[idx].path;
+      const ta = paneEls[idx].textarea;
+      const text = ta.value || '';
+
+      topFilePath.textContent = path ? `/${path}` : '/(새 문서)';
+      const noSpace = text.replace(/\s/g, '').length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      statusStatsEl.textContent = `${text.length}자(공백제외 ${noSpace}자) · ${words}단어`;
+
+      const pos = ta.selectionStart || 0;
+      const lines = text.slice(0, pos).split('\n');
+      statusCursorEl.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+    }
+
+    // Column Width Control (Touch + Pointer Drag Handles)
+    let widthToastTimer = null;
+    function setColumnWidth(px, { full = false, showOverlay = true } = {}) {
+      if (full) {
+        state.prefs.fullWidth = true;
+      } else {
+        state.prefs.fullWidth = false;
+        state.prefs.columnWidth = Math.max(320, Math.min(1280, Math.round(px / 5) * 5));
+      }
+      applyPrefs();
+      persistPrefs();
+
+      if (showOverlay) {
+        const w = state.prefs.columnWidth;
+        const tag = w <= 420 ? '폰 크기' : w <= 560 ? '수첩 크기' : w <= 720 ? '문고판' : '와이드';
+        const label = state.prefs.fullWidth ? '전체 폭 (100%)' : `${w}px · ${tag}`;
+        paneEls.forEach(d => {
+          d.widthToast.textContent = label;
+          d.widthToast.classList.add('visible');
+        });
+        clearTimeout(widthToastTimer);
+        widthToastTimer = setTimeout(() => {
+          paneEls.forEach(d => d.widthToast.classList.remove('visible'));
+        }, 900);
+      }
+      if (state.prefs.typewriter) scrollCaretToCenter(state.activePaneIndex, false);
+    }
+
+    document.querySelectorAll('.col-handle').forEach(handle => {
+      handle.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        handle.classList.add('dragging');
+        const side = handle.dataset.side;
+        const shell = handle.closest('[data-role="columnShell"]');
+        const startX = e.clientX;
+        const startW = shell.getBoundingClientRect().width;
+
+        const onMove = ev => {
+          const dx = (ev.clientX - startX) * (side === 'right' ? 2 : -2);
+          setColumnWidth(startW + dx, { full: false, showOverlay: true });
+        };
+        const onUp = () => {
+          handle.classList.remove('dragging');
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onUp);
+          handle.removeEventListener('pointercancel', onUp);
+        };
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp);
+        handle.addEventListener('pointercancel', onUp);
+      });
+    });
+
+    // Sidebar & Split Pointer Resizers
+    const sidebarResizer = document.getElementById('sidebarResizer');
+    sidebarResizer.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      sidebarResizer.setPointerCapture(e.pointerId);
+      sidebarResizer.classList.add('dragging');
+      const startX = e.clientX;
+      const startW = state.prefs.sidebarWidth;
+      const onMove = ev => {
+        state.prefs.sidebarWidth = Math.max(170, Math.min(420, startW + (ev.clientX - startX)));
+        document.documentElement.style.setProperty('--sidebar-width', `${state.prefs.sidebarWidth}px`);
+      };
+      const onUp = () => {
+        sidebarResizer.classList.remove('dragging');
+        persistPrefs();
+        sidebarResizer.removeEventListener('pointermove', onMove);
+        sidebarResizer.removeEventListener('pointerup', onUp);
+      };
+      sidebarResizer.addEventListener('pointermove', onMove);
+      sidebarResizer.addEventListener('pointerup', onUp);
+    });
+
+    const splitResizer = document.getElementById('splitResizer');
+    splitResizer.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      splitResizer.setPointerCapture(e.pointerId);
+      splitResizer.classList.add('dragging');
+      const rect = workspace.getBoundingClientRect();
+      const onMove = ev => {
+        const ratio = Math.max(0.25, Math.min(0.75, (ev.clientX - rect.left) / rect.width));
+        paneEls[0].root.style.flex = `${ratio} 1 0%`;
+        paneEls[1].root.style.flex = `${1 - ratio} 1 0%`;
+      };
+      const onUp = () => {
+        splitResizer.classList.remove('dragging');
+        splitResizer.removeEventListener('pointermove', onMove);
+        splitResizer.removeEventListener('pointerup', onUp);
+      };
+      splitResizer.addEventListener('pointermove', onMove);
+      splitResizer.addEventListener('pointerup', onUp);
+    });
+
+    // Bind Editor Panes
+    paneEls.forEach((dom, idx) => {
+      const ta = dom.textarea;
+      dom.root.addEventListener('pointerdown', () => setActivePane(idx));
+      ta.addEventListener('focus', () => {
+        setActivePane(idx);
+        if (state.prefs.typewriter) setTimeout(() => scrollCaretToCenter(idx, false), 60);
+      });
+
+      ta.addEventListener('input', () => {
+        let p = state.panes[idx];
+        if (!p.path) {
+          const fallbackName = `메모-${new Date().toISOString().slice(0, 10)}.md`;
+          p.path = fallbackName;
+          dom.filename.textContent = fallbackName;
+        }
+        state.vault.files[p.path] = ta.value;
+
+        const otherIdx = idx === 0 ? 1 : 0;
+        if (state.split && state.panes[otherIdx].path === p.path) {
+          paneEls[otherIdx].textarea.value = ta.value;
+        }
+
+        persistVault(false);
+        renderTree();
+        updateStatus();
+        if (state.prefs.typewriter) scrollCaretToCenter(idx, false);
+      });
+
+      ta.addEventListener('keyup', e => {
+        updateStatus();
+        if (state.prefs.typewriter && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Home', 'End'].includes(e.key)) {
+          scrollCaretToCenter(idx, false);
+        }
+      });
+
+      ta.addEventListener('click', () => {
+        updateStatus();
+        if (state.prefs.typewriter) scrollCaretToCenter(idx, true);
+      });
+
+      ta.addEventListener('keydown', e => {
+        if (e.key === 'Tab' && !e.shiftKey) {
+          e.preventDefault();
+          if (!document.execCommand('insertText', false, '  ')) {
+            ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+      });
+
+      dom.root.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.action === 'close-split') setSplit(false);
+          if (btn.dataset.action === 'export') exportPane(idx);
+        });
+      });
+    });
+
+    // Toolbar Controls
+    btnSidebar.addEventListener('click', () => {
+      state.prefs.sidebarHidden = !state.prefs.sidebarHidden;
+      applyPrefs();
+      persistPrefs();
+    });
+    drawerBackdrop.addEventListener('click', () => {
+      state.prefs.sidebarHidden = true;
+      applyPrefs();
+      persistPrefs();
+    });
+    btnTw.addEventListener('click', () => {
+      state.prefs.typewriter = !state.prefs.typewriter;
+      applyPrefs();
+      persistPrefs();
+      if (state.prefs.typewriter) scrollCaretToCenter(state.activePaneIndex, true);
+    });
+    btnSplit.addEventListener('click', () => setSplit(!state.split));
+    btnZen.addEventListener('click', () => {
+      state.zen = true;
+      appRoot.classList.add('zen-on');
+      updateTypewriterPadding();
+      if (state.prefs.typewriter) scrollCaretToCenter(state.activePaneIndex, false);
+    });
+    btnZenExit.addEventListener('click', () => {
+      state.zen = false;
+      appRoot.classList.remove('zen-on');
+      updateTypewriterPadding();
+    });
+    btnCrisp.addEventListener('click', () => {
+      state.prefs.crisp = !state.prefs.crisp;
+      applyPrefs();
+      persistPrefs();
+    });
+    fontSelect.addEventListener('change', () => {
+      state.prefs.font = fontSelect.value;
+      applyPrefs();
+      persistPrefs();
+      if (state.prefs.typewriter) scrollCaretToCenter(state.activePaneIndex, false);
+    });
+    btnFontDec.addEventListener('click', () => {
+      state.prefs.fontSize = Math.max(11, state.prefs.fontSize - 1);
+      applyPrefs();
+      persistPrefs();
+    });
+    btnFontInc.addEventListener('click', () => {
+      state.prefs.fontSize = Math.min(24, state.prefs.fontSize + 1);
+      applyPrefs();
+      persistPrefs();
+    });
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        state.prefs.theme = dot.dataset.theme;
+        applyPrefs();
+        persistPrefs();
+      });
+    });
+    widthSlider.addEventListener('input', e => {
+      const val = Number(e.target.value);
+      setColumnWidth(val, { full: val >= 1270, showOverlay: true });
+    });
+    document.querySelectorAll('[data-width]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.width);
+        setColumnWidth(val, { full: val >= 9999, showOverlay: true });
+      });
+    });
+
+    btnCopy.addEventListener('click', copyActiveDoc);
+    btnExport.addEventListener('click', () => exportPane(state.activePaneIndex));
+    btnShareDoc.addEventListener('click', shareActiveDoc);
+    btnNewMd.addEventListener('click', () => createNewFile('.md'));
+    btnNewTxt.addEventListener('click', () => createNewFile('.txt'));
+    btnNewFolder.addEventListener('click', createNewFolder);
+
+    btnImportFile.addEventListener('click', () => fileImportInput.click());
+    fileImportInput.addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let lastPath = null;
+      for (const f of files) {
+        const content = await f.text();
+        const name = ensureExt(f.name, '.md');
+        state.vault.files[name] = content;
+        lastPath = name;
+      }
+      persistVault(true);
+      renderTree();
+      if (lastPath) openFile(state.activePaneIndex, lastPath);
+      fileImportInput.value = '';
+      closeDrawerOnNarrow();
+      showToast(`${files.length}개 파일 불러옴`);
+    });
+
+    btnBackupAll.addEventListener('click', () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`termwrite-backup-${stamp}.json`, JSON.stringify(state.vault, null, 2), 'application/json;charset=utf-8');
+      showToast('전체 백업 파일 저장됨');
+    });
+
+    btnRestoreAll.addEventListener('click', () => backupRestoreInput.click());
+    backupRestoreInput.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed.files !== 'object') throw new Error('형식 오류');
+        state.vault = {
+          folders: Array.isArray(parsed.folders) ? parsed.folders : [],
+          files: parsed.files,
+        };
+        persistVault(true);
+        renderTree();
+        const first = Object.keys(state.vault.files)[0];
+        if (first) openFile(0, first);
+        showToast('백업 복원 완료');
+      } catch {
+        showToast('백업 파일 형식이 올바르지 않습니다');
+      }
+      backupRestoreInput.value = '';
+    });
+
+    // Hardware keyboard shortcuts (Bluetooth keyboard on tablet + Mac)
+    window.addEventListener('keydown', e => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        persistVault(true);
+        showToast('기기에 저장됨 (파일 내보내기는 상단 [파일 저장])');
+      } else if (mod && e.key === '\\') {
+        e.preventDefault();
+        state.prefs.sidebarHidden = !state.prefs.sidebarHidden;
+        applyPrefs();
+        persistPrefs();
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        copyActiveDoc();
+      } else if (e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        state.prefs.typewriter = !state.prefs.typewriter;
+        applyPrefs();
+        persistPrefs();
+      } else if (e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setSplit(!state.split);
+      } else if (e.key === 'Escape' && state.zen) {
+        state.zen = false;
+        appRoot.classList.remove('zen-on');
+        updateTypewriterPadding();
+      }
+    });
+
+    // Init
+    async function init() {
+      const savedPrefs = await kvGet(PREFS_KEY);
+      if (savedPrefs) Object.assign(state.prefs, savedPrefs);
+
+      const savedVault = await kvGet(DB_KEY);
+      if (savedVault && savedVault.files && Object.keys(savedVault.files).length > 0) {
+        state.vault = savedVault;
+      } else {
+        state.vault = JSON.parse(JSON.stringify(DEFAULT_VAULT));
+        await kvSet(DB_KEY, state.vault);
+      }
+
+      applyPrefs();
+      syncViewportHeight();
+      renderTree();
+      const first = Object.keys(state.vault.files)[0];
+      if (first) openFile(0, first);
+    }
+
+    init();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
