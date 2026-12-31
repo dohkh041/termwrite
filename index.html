@@ -774,7 +774,7 @@
       opacity: 0.72;
     }
     .tw-band {
-      height: calc(var(--editor-font-size) * var(--editor-line-height) + 4px);
+      height: calc(var(--editor-font-size) * var(--editor-line-height) + 12px);
       background: var(--tw-band);
       border-top: 1px solid var(--tw-line);
       border-bottom: 1px solid var(--tw-line);
@@ -2532,10 +2532,10 @@
         const shell = dom.columnShell;
         if (state.prefs.typewriter) {
           const h = scroller.clientHeight || 360;
-          const linePx = state.prefs.fontSize * state.prefs.lineHeight;
-          const half = Math.max(60, Math.floor((h - linePx) / 2));
-          shell.style.paddingTop = `${half}px`;
-          shell.style.paddingBottom = `${half}px`;
+          const topPad = Math.max(80, Math.floor(h * 0.52));
+          const botPad = Math.max(100, Math.floor(h * 0.62));
+          shell.style.paddingTop = `${topPad}px`;
+          shell.style.paddingBottom = `${botPad}px`;
         } else {
           shell.style.paddingTop = '32px';
           shell.style.paddingBottom = '120px';
@@ -2567,7 +2567,10 @@
 
       const mirrorRect = mirrorDiv.getBoundingClientRect();
       const markerRect = marker.getBoundingClientRect();
-      return (markerRect.top - mirrorRect.top) + (markerRect.height / 2);
+      const lineH = parseFloat(cs.lineHeight) || (state.prefs.fontSize * state.prefs.lineHeight);
+      // Offset slightly upward to match native iOS/WebKit tall caret ascender box
+      const caretOffset = Math.round(lineH * 0.16);
+      return (markerRect.top - mirrorRect.top) + (markerRect.height / 2) - caretOffset;
     }
 
     function scrollCaretToCenter(paneIdx, smooth = false) {
