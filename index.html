@@ -297,6 +297,9 @@
       top: calc(52px + var(--safe-top));
       right: calc(12px + var(--safe-right));
       width: min(320px, calc(100vw - 24px));
+      max-height: calc(var(--app-height) - 68px - var(--safe-top));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-popover);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
@@ -1191,6 +1194,36 @@
           <button class="switch on" id="swGhost" aria-label="타이핑 시 메뉴 흐리게"></button>
         </div>
       </div>
+
+      <div class="pop-divider"></div>
+
+      <div class="pop-section">
+        <div class="pop-head"><span>자동 입력 · 기호 변환</span></div>
+
+        <div class="toggle-row" id="rowEllipsisToggle">
+          <div class="toggle-label">
+            <span class="toggle-title">말줄임표 자동 변환</span>
+            <span class="toggle-sub">... 입력 시 가로 중앙 점 세 개(⋯)로 변환</span>
+          </div>
+          <button class="switch on" id="swEllipsis" aria-label="말줄임표 자동 변환"></button>
+        </div>
+
+        <div class="toggle-row" id="rowAutoPairToggle">
+          <div class="toggle-label">
+            <span class="toggle-title">따옴표 자동 쌍 입력</span>
+            <span class="toggle-sub">따옴표 입력 시 양쪽에 생성 후 커서 중앙 배치</span>
+          </div>
+          <button class="switch on" id="swAutoPair" aria-label="따옴표 자동 쌍 입력"></button>
+        </div>
+
+        <div class="toggle-row" id="rowSmartQuotesToggle">
+          <div class="toggle-label">
+            <span class="toggle-title">둥근 따옴표 스타일</span>
+            <span class="toggle-sub">켜면 “” · ‘’ / 끄면 직선 "" · ''</span>
+          </div>
+          <button class="switch on" id="swSmartQuotes" aria-label="둥근 따옴표 스타일"></button>
+        </div>
+      </div>
     </div>
 
     <!-- Popover 3: Save / Vault / Copy -->
@@ -1402,6 +1435,9 @@
         typewriter: true,
         twGuide: true,
         ghostChrome: true,
+        smartEllipsis: true,
+        autoPairQuotes: true,
+        smartQuotes: true,
         sidebarHidden: window.innerWidth <= 820,
         sidebarWidth: 268,
       },
@@ -1522,6 +1558,9 @@
     const swGuide = document.getElementById('swGuide');
     const swCrisp = document.getElementById('swCrisp');
     const swGhost = document.getElementById('swGhost');
+    const swEllipsis = document.getElementById('swEllipsis');
+    const swAutoPair = document.getElementById('swAutoPair');
+    const swSmartQuotes = document.getElementById('swSmartQuotes');
 
     const vaultFolderInput = document.getElementById('vaultFolderInput');
     const fileImportInput = document.getElementById('fileImportInput');
@@ -1913,6 +1952,9 @@
       swGuide.classList.toggle('on', p.twGuide);
       swCrisp.classList.toggle('on', p.crisp);
       swGhost.classList.toggle('on', p.ghostChrome);
+      swEllipsis.classList.toggle('on', p.smartEllipsis);
+      swAutoPair.classList.toggle('on', p.autoPairQuotes);
+      swSmartQuotes.classList.toggle('on', p.smartQuotes);
 
       document.querySelectorAll('[data-theme]').forEach(el => {
         if (el.tagName === 'BUTTON') el.classList.toggle('active', el.dataset.theme === p.theme);
@@ -2701,6 +2743,165 @@
     });
 
     // =========================================================
+    // SMART TYPOGRAPHY (... -> ⋯ & Auto-Pair Quotes)
+    // =========================================================
+    let isAutoEditing = false;
+    let pendingNonCancelableQuote = null;
+
+    function applyTextEdit(ta, start, end, insertText, caretStart, caretEnd = caretStart) {
+      isAutoEditing = true;
+      try {
+        ta.setSelectionRange(start, end);
+        let usedExec = false;
+        try {
+          usedExec = document.execCommand('insertText', false, insertText);
+        } catch {
+          usedExec = false;
+        }
+        if (!usedExec) {
+          ta.setRangeText(insertText, start, end, 'end');
+        }
+        ta.setSelectionRange(caretStart, caretEnd);
+      } finally {
+        isAutoEditing = false;
+      }
+    }
+
+    function getQuotePair(ch) {
+      const isDouble = ch === '"' || ch === '“' || ch === '”';
+      const isSingle = ch === "'" || ch === '‘' || ch === '’';
+      if (!isDouble && !isSingle) return null;
+      if (state.prefs.smartQuotes) {
+        return isDouble ? { open: '“', close: '”', isSingle: false } : { open: '‘', close: '’', isSingle: true };
+      }
+      return isDouble ? { open: '"', close: '"', isSingle: false } : { open: "'", close: "'", isSingle: true };
+    }
+
+    function isEmptyQuotePair(before, after) {
+      return (before === '"' && after === '"') ||
+        (before === "'" && after === "'") ||
+        (before === '“' && after === '”') ||
+        (before === '‘' && after === '’');
+    }
+
+    function handleSmartBeforeInput(e, ta, idx) {
+      if (isAutoEditing || e.isComposing) return;
+
+      // Smart Backspace: delete empty quote pair together
+      if (state.prefs.autoPairQuotes && e.inputType === 'deleteContentBackward') {
+        const s = ta.selectionStart;
+        const end = ta.selectionEnd;
+        if (s === end && s > 0 && isEmptyQuotePair(ta.value[s - 1], ta.value[s])) {
+          if (e.cancelable) {
+            e.preventDefault();
+            applyTextEdit(ta, s - 1, s + 1, '', s - 1);
+            onEditorContentChanged(idx);
+          }
+        }
+        return;
+      }
+
+      if (!state.prefs.autoPairQuotes) return;
+      if (e.inputType !== 'insertText' || !e.data || e.data.length !== 1) return;
+
+      const pair = getQuotePair(e.data);
+      if (!pair) return;
+
+      const s = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const prevChar = s > 0 ? ta.value[s - 1] : '';
+      const nextChar = ta.value[end] || '';
+
+      // Avoid breaking English contractions like don't / it's
+      if (pair.isSingle && s === end && /[A-Za-z]/.test(prevChar)) return;
+
+      if (!e.cancelable) {
+        // Fallback for Android IMEs where beforeinput isn't cancelable
+        pendingNonCancelableQuote = { pair, hadSelection: s !== end };
+        return;
+      }
+
+      e.preventDefault();
+      if (s !== end) {
+        // Wrap selected text in matching quotes
+        const selected = ta.value.slice(s, end);
+        applyTextEdit(ta, s, end, pair.open + selected + pair.close, s + 1, end + 1);
+      } else if (nextChar === pair.close) {
+        // Skip over already-present closing quote
+        ta.setSelectionRange(s + 1, s + 1);
+      } else {
+        applyTextEdit(ta, s, end, pair.open + pair.close, s + 1);
+      }
+      onEditorContentChanged(idx);
+    }
+
+    function handleSmartPostInput(e, ta, idx) {
+      if (isAutoEditing || e.isComposing) return;
+      const inputType = e.inputType || '';
+      if (inputType.startsWith('delete') || inputType.startsWith('history')) {
+        pendingNonCancelableQuote = null;
+        return;
+      }
+
+      let changed = false;
+
+      // Fallback quote pairing for non-cancelable Android IMEs
+      if (pendingNonCancelableQuote && state.prefs.autoPairQuotes) {
+        const { pair, hadSelection } = pendingNonCancelableQuote;
+        pendingNonCancelableQuote = null;
+        const pos = ta.selectionStart;
+        if (!hadSelection && pos > 0) {
+          const inserted = ta.value[pos - 1];
+          const nextChar = ta.value[pos] || '';
+          if (getQuotePair(inserted)) {
+            if (nextChar === pair.close) {
+              applyTextEdit(ta, pos - 1, pos, '', pos);
+            } else {
+              applyTextEdit(ta, pos - 1, pos, pair.open + pair.close, pos);
+            }
+            changed = true;
+          }
+        }
+      }
+
+      // Smart Ellipsis: ... (or iOS baseline …) -> ⋯ (U+22EF centered 3 dots)
+      if (state.prefs.smartEllipsis) {
+        const pos = ta.selectionStart;
+        if (pos >= 3 && ta.value.slice(pos - 3, pos) === '...') {
+          applyTextEdit(ta, pos - 3, pos, '⋯', pos - 2);
+          changed = true;
+        } else if (pos >= 1 && ta.value[pos - 1] === '…') {
+          applyTextEdit(ta, pos - 1, pos, '⋯', pos);
+        }
+      }
+    }
+
+    function onEditorContentChanged(idx) {
+      const dom = paneEls[idx];
+      const ta = dom.textarea;
+      triggerTypingFocus();
+      autoSizeTextarea(idx);
+      const p = state.panes[idx];
+      if (!p.path) {
+        const fallbackName = `메모-${new Date().toISOString().slice(0, 10)}.md`;
+        p.path = fallbackName;
+        dom.filename.textContent = fallbackName;
+        state.vault.files[fallbackName] = ta.value;
+        renderTree();
+      }
+      const otherIdx = idx === 0 ? 1 : 0;
+      if (state.split && state.panes[otherIdx].path === p.path) {
+        paneEls[otherIdx].textarea.value = ta.value;
+        autoSizeTextarea(otherIdx);
+        if (state.preview[otherIdx]) renderPreview(otherIdx);
+      }
+
+      scheduleSave(idx, false);
+      updateStatus();
+      if (state.prefs.typewriter) scrollCaretToCenter(idx, false);
+    }
+
+    // =========================================================
     // BIND EDITOR PANES
     // =========================================================
     paneEls.forEach((dom, idx) => {
@@ -2725,27 +2926,12 @@
         }, 300);
       });
 
-      ta.addEventListener('input', () => {
-        triggerTypingFocus();
-        autoSizeTextarea(idx);
-        const p = state.panes[idx];
-        if (!p.path) {
-          const fallbackName = `메모-${new Date().toISOString().slice(0, 10)}.md`;
-          p.path = fallbackName;
-          dom.filename.textContent = fallbackName;
-          state.vault.files[fallbackName] = ta.value;
-          renderTree();
-        }
-        const otherIdx = idx === 0 ? 1 : 0;
-        if (state.split && state.panes[otherIdx].path === p.path) {
-          paneEls[otherIdx].textarea.value = ta.value;
-          autoSizeTextarea(otherIdx);
-          if (state.preview[otherIdx]) renderPreview(otherIdx);
-        }
+      ta.addEventListener('beforeinput', e => handleSmartBeforeInput(e, ta, idx));
 
-        scheduleSave(idx, false);
-        updateStatus();
-        if (state.prefs.typewriter) scrollCaretToCenter(idx, false);
+      ta.addEventListener('input', e => {
+        if (isAutoEditing) return;
+        handleSmartPostInput(e, ta, idx);
+        onEditorContentChanged(idx);
       });
 
       ta.addEventListener('keyup', e => {
@@ -2896,6 +3082,21 @@
     });
     document.getElementById('rowGhostToggle').addEventListener('click', () => {
       state.prefs.ghostChrome = !state.prefs.ghostChrome;
+      applyPrefs();
+      persistPrefs();
+    });
+    document.getElementById('rowEllipsisToggle').addEventListener('click', () => {
+      state.prefs.smartEllipsis = !state.prefs.smartEllipsis;
+      applyPrefs();
+      persistPrefs();
+    });
+    document.getElementById('rowAutoPairToggle').addEventListener('click', () => {
+      state.prefs.autoPairQuotes = !state.prefs.autoPairQuotes;
+      applyPrefs();
+      persistPrefs();
+    });
+    document.getElementById('rowSmartQuotesToggle').addEventListener('click', () => {
+      state.prefs.smartQuotes = !state.prefs.smartQuotes;
       applyPrefs();
       persistPrefs();
     });
