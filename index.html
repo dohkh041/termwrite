@@ -274,7 +274,11 @@
 
     @media (max-width: 680px) {
       .hide-phone { display: none !important; }
-      .t-btn { padding: 0 8px; font-size: 11.5px; }
+      .topbar { padding-left: 8px; padding-right: 8px; gap: 6px; }
+      .tb-left, .tb-right { gap: 4px; }
+      .brand-path { padding: 4px 5px; font-size: 12px; }
+      .t-btn { padding: 0 8px; font-size: 11.5px; height: 30px; }
+      .t-btn.icon { width: 30px; }
     }
 
     /* =========================================================
@@ -725,11 +729,25 @@
       min-height: 0;
       position: relative;
       display: flex;
-      justify-content: center;
       overflow: hidden;
-      padding: 0 16px;
     }
-    @media (max-width: 480px) { .pane-canvas { padding: 0 6px; } }
+
+    .pane-scroll {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 16px;
+      position: relative;
+      z-index: 3;
+      cursor: text;
+    }
+    .pane-scroll::-webkit-scrollbar { width: 5px; }
+    .pane-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    @media (max-width: 520px) { .pane-scroll { padding: 0 4px; } }
 
     .tw-guide {
       position: absolute;
@@ -745,12 +763,12 @@
     body.tw-on.tw-guide-on .editor-pane.active-pane .tw-guide { opacity: 1; }
     .tw-notch {
       position: absolute;
-      left: 8px;
+      left: 6px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--accent);
       font-size: 11px;
-      opacity: 0.65;
+      opacity: 0.72;
     }
     .tw-band {
       height: calc(var(--editor-font-size) * var(--editor-line-height) + 4px);
@@ -783,8 +801,10 @@
       position: relative;
       width: 100%;
       max-width: var(--column-width);
-      height: 100%;
+      min-height: 100%;
+      height: max-content;
       display: flex;
+      flex-direction: column;
       border-left: 1px solid var(--col-edge);
       border-right: 1px solid var(--col-edge);
       transition: border-color 0.18s;
@@ -801,10 +821,9 @@
 
     .col-handle {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px;
-      height: 92px;
+      top: 0;
+      bottom: 0;
+      width: 16px;
       cursor: ew-resize;
       z-index: 5;
       touch-action: none;
@@ -815,7 +834,7 @@
     .col-handle::after {
       content: "";
       width: 3px;
-      height: 44px;
+      height: 52px;
       border-radius: 4px;
       background: var(--handle);
       opacity: 0.35;
@@ -824,10 +843,10 @@
     .col-handle:hover::after, .col-handle.dragging::after {
       opacity: 1;
       background: var(--accent);
-      height: 68px;
+      height: 76px;
     }
-    .col-handle.left { left: -9px; }
-    .col-handle.right { right: -9px; }
+    .col-handle.left { left: -8px; }
+    .col-handle.right { right: -8px; }
     @media (max-width: 520px) {
       .col-handle { display: none; }
       .column-shell {
@@ -838,50 +857,45 @@
 
     .editor-textarea {
       width: 100%;
-      height: 100%;
+      min-height: 120px;
       border: none;
       outline: none;
       resize: none;
+      overflow: hidden;
       background: transparent;
       color: var(--fg);
       caret-color: var(--accent);
       font-family: var(--editor-font);
       font-size: var(--editor-font-size);
       line-height: var(--editor-line-height);
-      padding: 36px 24px 80px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      padding: 0 24px;
+      margin: 0;
       tab-size: 2;
       white-space: pre-wrap;
       word-break: keep-all;
       overflow-wrap: break-word;
-      position: relative;
-      z-index: 3;
+      display: block;
     }
-    @media (max-width: 480px) {
-      .editor-textarea { padding-left: 20px; padding-right: 16px; }
+    @media (max-width: 520px) {
+      .editor-textarea { padding: 0 16px 0 20px; }
     }
     .editor-textarea::placeholder { color: var(--fg-muted); opacity: 0.45; }
     .editor-textarea::selection { background: var(--selection); }
-    .editor-textarea::-webkit-scrollbar { width: 5px; }
-    .editor-textarea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
     /* Obsidian-friendly Markdown Preview (YAML Frontmatter + [[Wikilinks]]) */
     .md-preview {
       display: none;
       width: 100%;
-      height: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 36px 24px 100px;
+      padding: 0 24px 80px;
       font-family: var(--editor-font);
       font-size: var(--editor-font-size);
       line-height: var(--editor-line-height);
       color: var(--fg);
       word-break: keep-all;
       overflow-wrap: break-word;
-      position: relative;
-      z-index: 4;
+    }
+    @media (max-width: 520px) {
+      .md-preview { padding: 0 16px 80px 20px; }
     }
     .editor-pane.preview-mode .editor-textarea { display: none; }
     .editor-pane.preview-mode .md-preview { display: block; }
@@ -1048,14 +1062,14 @@
 
       <div class="tb-right">
         <button class="t-btn bordered" id="btnPopLayout" title="글 폭 · 스플릿 설정">
-          <span id="layoutBtnLabel">640px</span>
+          <span id="layoutBtnLabel">640</span>
         </button>
         <button class="t-btn bordered active hide-phone" id="btnQuickTw" title="타잎라이터 중앙 고정 (Alt+T)">중앙고정</button>
         <button class="t-btn bordered hide-phone" id="btnQuickSplit" title="스플릿 뷰 (Alt+S)">스플릿</button>
         <button class="t-btn bordered" id="btnPopStyle" title="폰트 · 테마 · 타잎라이터 설정">Aa</button>
-        <button class="t-btn bordered" id="btnPreview" title="마크다운 미리보기 (Alt+P)">보기</button>
+        <button class="t-btn bordered hide-phone" id="btnPreview" title="마크다운 미리보기 (Alt+P)">보기</button>
         <button class="t-btn bordered hide-phone" id="btnZen" title="집중 모드">집중</button>
-        <button class="t-btn accent" id="btnPopMore" title="복사 · 저장 · 공유">저장 ▾</button>
+        <button class="t-btn accent" id="btnPopMore" title="보기 · 복사 · 저장 · 공유">메뉴</button>
       </div>
     </header>
 
@@ -1181,6 +1195,7 @@
 
     <!-- Popover 3: Save / Vault / Copy -->
     <div class="popover" id="popMore" hidden style="width:264px;gap:8px;">
+      <button class="menu-item-btn" id="actTogglePreview"><span id="actPreviewLabel">마크다운 미리보기</span><span class="menu-kbd">Alt+P</span></button>
       <button class="menu-item-btn" id="actOpenVault"><span>옵시디언 Vault 폴더 열기</span><span class="menu-kbd">폴더</span></button>
       <div class="pop-divider"></div>
       <button class="menu-item-btn" id="actCopy"><span>전체 복사</span><span class="menu-kbd">⌘⇧C</span></button>
@@ -1258,11 +1273,13 @@
             </div>
             <div class="width-hud" data-role="widthHud">640px · 문고</div>
 
-            <div class="column-shell" data-role="columnShell">
-              <div class="col-handle left" data-side="left" title="드래그해서 폭 조절"></div>
-              <div class="col-handle right" data-side="right" title="드래그해서 폭 조절"></div>
-              <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="여기에 자유롭게 글을 써 보세요..."></textarea>
-              <div class="md-preview" data-role="preview"></div>
+            <div class="pane-scroll" data-role="scroller">
+              <div class="column-shell" data-role="columnShell">
+                <div class="col-handle left" data-side="left" title="드래그해서 폭 조절"></div>
+                <div class="col-handle right" data-side="right" title="드래그해서 폭 조절"></div>
+                <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="여기에 자유롭게 글을 써 보세요..."></textarea>
+                <div class="md-preview" data-role="preview"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -1288,11 +1305,13 @@
             </div>
             <div class="width-hud" data-role="widthHud">640px · 문고</div>
 
-            <div class="column-shell" data-role="columnShell">
-              <div class="col-handle left" data-side="left" title="드래그해서 폭 조절"></div>
-              <div class="col-handle right" data-side="right" title="드래그해서 폭 조절"></div>
-              <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="스플릿 보조 창입니다. 이 창을 탭한 뒤 사이드바에서 문서를 열어보세요."></textarea>
-              <div class="md-preview" data-role="preview"></div>
+            <div class="pane-scroll" data-role="scroller">
+              <div class="column-shell" data-role="columnShell">
+                <div class="col-handle left" data-side="left" title="드래그해서 폭 조절"></div>
+                <div class="col-handle right" data-side="right" title="드래그해서 폭 조절"></div>
+                <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="스플릿 보조 창입니다. 이 창을 탭한 뒤 사이드바에서 문서를 열어보세요."></textarea>
+                <div class="md-preview" data-role="preview"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -1521,6 +1540,7 @@
         root,
         filename: root.querySelector('[data-role="filename"]'),
         widthHud: root.querySelector('[data-role="widthHud"]'),
+        scroller: root.querySelector('[data-role="scroller"]'),
         columnShell: root.querySelector('[data-role="columnShell"]'),
         textarea: root.querySelector('[data-role="textarea"]'),
         preview: root.querySelector('[data-role="preview"]'),
@@ -1875,7 +1895,7 @@
       const lhName = p.lineHeight <= 1.75 ? '좁게' : p.lineHeight >= 2.1 ? '넓게' : '보통';
       popLineHeightVal.textContent = `${lhName} (${p.lineHeight})`;
 
-      const wShort = p.fullWidth ? '전체' : `${p.columnWidth}px`;
+      const wShort = p.fullWidth ? '전체' : (window.innerWidth <= 520 ? `${p.columnWidth}` : `${p.columnWidth}px`);
       const wTag = widthLabel(p.columnWidth, p.fullWidth);
       layoutBtnLabel.textContent = wShort;
       popWidthVal.textContent = p.fullWidth ? '100% · 전체' : `${p.columnWidth}px · ${wTag}`;
@@ -2153,9 +2173,10 @@
         setActivePane(paneIdx);
         renderTree();
         updateStatus();
+        autoSizeTextarea(paneIdx);
         dom.textarea.setSelectionRange(0, 0);
         if (state.prefs.typewriter) scrollCaretToCenter(paneIdx, false);
-        else dom.textarea.scrollTop = 0;
+        else dom.scroller.scrollTop = 0;
       } catch (err) {
         showToast(`파일 열기 실패: ${err.message}`);
       }
@@ -2380,6 +2401,8 @@
       if (paneIdx === state.activePaneIndex) {
         btnPreview.classList.toggle('active', on);
         btnPreview.textContent = on ? '편집' : '보기';
+        const lbl = document.getElementById('actPreviewLabel');
+        if (lbl) lbl.textContent = on ? '편집 모드로 돌아가기' : '마크다운 미리보기';
       }
     }
 
@@ -2451,23 +2474,35 @@
     ].join(';');
     document.body.appendChild(mirrorDiv);
 
+    function autoSizeTextarea(paneIdx) {
+      const dom = paneEls[paneIdx];
+      const ta = dom.textarea;
+      const scroller = dom.scroller;
+      const prev = scroller.scrollTop;
+      ta.style.height = '0px';
+      ta.style.height = `${Math.max(120, ta.scrollHeight)}px`;
+      scroller.scrollTop = prev;
+    }
+
     function updateTypewriterPadding() {
-      paneEls.forEach(dom => {
-        const ta = dom.textarea;
+      paneEls.forEach((dom, idx) => {
+        const scroller = dom.scroller;
+        const shell = dom.columnShell;
         if (state.prefs.typewriter) {
-          const h = ta.clientHeight || 420;
+          const h = scroller.clientHeight || 360;
           const linePx = state.prefs.fontSize * state.prefs.lineHeight;
-          const half = Math.max(70, Math.floor((h - linePx) / 2));
-          ta.style.paddingTop = `${half}px`;
-          ta.style.paddingBottom = `${half}px`;
+          const half = Math.max(60, Math.floor((h - linePx) / 2));
+          shell.style.paddingTop = `${half}px`;
+          shell.style.paddingBottom = `${half}px`;
         } else {
-          ta.style.paddingTop = '36px';
-          ta.style.paddingBottom = '90px';
+          shell.style.paddingTop = '32px';
+          shell.style.paddingBottom = '120px';
         }
+        autoSizeTextarea(idx);
       });
     }
 
-    function getCaretCenterY(textarea) {
+    function getCaretCenterYInTextarea(textarea) {
       const cs = window.getComputedStyle(textarea);
       mirrorDiv.style.width = `${textarea.clientWidth}px`;
       mirrorDiv.style.fontFamily = cs.fontFamily;
@@ -2495,11 +2530,14 @@
 
     function scrollCaretToCenter(paneIdx, smooth = false) {
       if (!state.prefs.typewriter || state.preview[paneIdx]) return;
-      const ta = paneEls[paneIdx].textarea;
-      const centerY = getCaretCenterY(ta);
-      const target = Math.max(0, centerY - (ta.clientHeight / 2));
-      if (smooth) ta.scrollTo({ top: target, behavior: 'smooth' });
-      else ta.scrollTop = target;
+      const dom = paneEls[paneIdx];
+      const ta = dom.textarea;
+      const scroller = dom.scroller;
+      const caretInTa = getCaretCenterYInTextarea(ta);
+      const caretInScroller = ta.offsetTop + caretInTa;
+      const target = Math.max(0, caretInScroller - (scroller.clientHeight / 2));
+      if (smooth) scroller.scrollTo({ top: target, behavior: 'smooth' });
+      else scroller.scrollTop = target;
     }
 
     // =========================================================
@@ -2547,10 +2585,14 @@
       const ta = paneEls[idx].textarea;
       const text = ta.value || '';
 
-      topFilePath.textContent = path ? `/${state.vaultName}/${path}` : `/${state.vaultName}/(새 노트)`;
+      const compact = window.innerWidth <= 520;
+      if (path) {
+        topFilePath.textContent = compact ? path.split('/').pop() : `/${state.vaultName}/${path}`;
+      } else {
+        topFilePath.textContent = compact ? '(새 노트)' : `/${state.vaultName}/(새 노트)`;
+      }
       const noSpace = text.replace(/\s/g, '').length;
       const readMin = Math.max(1, Math.round(noSpace / 450));
-      const compact = window.innerWidth <= 520;
       statusStatsEl.textContent = compact
         ? `${noSpace}자 · ${readMin}분`
         : `${noSpace}자(전체 ${text.length}) · 약 ${readMin}분`;
@@ -2664,6 +2706,13 @@
     paneEls.forEach((dom, idx) => {
       const ta = dom.textarea;
       dom.root.addEventListener('pointerdown', () => setActivePane(idx));
+      dom.scroller.addEventListener('click', e => {
+        if ((e.target === dom.scroller || e.target === dom.columnShell) && !state.preview[idx]) {
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+          if (state.prefs.typewriter) scrollCaretToCenter(idx, true);
+        }
+      });
       ta.addEventListener('focus', () => {
         setActivePane(idx);
         setTimeout(() => {
@@ -2678,6 +2727,7 @@
 
       ta.addEventListener('input', () => {
         triggerTypingFocus();
+        autoSizeTextarea(idx);
         const p = state.panes[idx];
         if (!p.path) {
           const fallbackName = `메모-${new Date().toISOString().slice(0, 10)}.md`;
@@ -2689,6 +2739,7 @@
         const otherIdx = idx === 0 ? 1 : 0;
         if (state.split && state.panes[otherIdx].path === p.path) {
           paneEls[otherIdx].textarea.value = ta.value;
+          autoSizeTextarea(otherIdx);
           if (state.preview[otherIdx]) renderPreview(otherIdx);
         }
 
@@ -2849,6 +2900,10 @@
       persistPrefs();
     });
 
+    document.getElementById('actTogglePreview').addEventListener('click', () => {
+      closePopovers();
+      setPreview(state.activePaneIndex, !state.preview[state.activePaneIndex]);
+    });
     document.getElementById('actCopy').addEventListener('click', () => { closePopovers(); copyActiveDoc(); });
     document.getElementById('actExport').addEventListener('click', () => { closePopovers(); exportPane(state.activePaneIndex); });
     document.getElementById('actShare').addEventListener('click', () => { closePopovers(); shareActiveDoc(); });
