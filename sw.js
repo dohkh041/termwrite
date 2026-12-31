@@ -1,4 +1,4 @@
-const CACHE_NAME = 'termwrite-pwa-v7';
+const CACHE_NAME = 'termwrite-pwa-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,18 +24,36 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      const networkFetch = fetch(event.request)
+  const url = new URL(event.request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+
+  // Network-first for app files so updates appear immediately on single refresh; offline falls back to cache
+  if (isSameOrigin) {
+    event.respondWith(
+      fetch(event.request)
         .then(res => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || networkFetch;
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for external fonts / CDN assets
+  event.respondWith(
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+      return fetch(event.request).then(res => {
+        if (res && (res.status === 200 || res.type === 'opaque')) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return res;
+      });
     })
   );
 });
