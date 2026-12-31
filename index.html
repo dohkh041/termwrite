@@ -1319,7 +1319,7 @@
               <div class="column-shell" data-role="columnShell">
                 <div class="col-handle left" data-side="left" title="드래그해서 폭 조절"></div>
                 <div class="col-handle right" data-side="right" title="드래그해서 폭 조절"></div>
-                <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="여기에 자유롭게 글을 써 보세요..."></textarea>
+                <textarea class="editor-textarea" data-role="textarea" spellcheck="false"></textarea>
                 <div class="md-preview" data-role="preview"></div>
               </div>
             </div>
@@ -1351,7 +1351,7 @@
               <div class="column-shell" data-role="columnShell">
                 <div class="col-handle left" data-side="left" title="드래그해서 폭 조절"></div>
                 <div class="col-handle right" data-side="right" title="드래그해서 폭 조절"></div>
-                <textarea class="editor-textarea" data-role="textarea" spellcheck="false" placeholder="스플릿 보조 창입니다. 이 창을 탭한 뒤 사이드바에서 문서를 열어보세요."></textarea>
+                <textarea class="editor-textarea" data-role="textarea" spellcheck="false"></textarea>
                 <div class="md-preview" data-role="preview"></div>
               </div>
             </div>
@@ -2243,7 +2243,7 @@
       if (!name) return;
       const clean = ensureExt(name.replace(/^\/+/, ''), ext);
       const fullPath = folder ? `${folder}/${clean}` : clean;
-      const initial = ext === '.md' ? `# ${clean.replace(ALLOWED_EXT_RE, '')}\n\n` : '';
+      const initial = '';
 
       try {
         if (state.vaultMode === 'live') {
