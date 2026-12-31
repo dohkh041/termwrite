@@ -133,8 +133,12 @@
     html, body {
       margin: 0;
       padding: 0;
+      position: fixed;
+      inset: 0;
+      width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--fg);
       font-family: "D2Coding", "JetBrains Mono", ui-monospace, -apple-system, BlinkMacSystemFont, monospace;
@@ -142,10 +146,14 @@
     }
 
     .app-root {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
       display: flex;
       flex-direction: column;
       height: var(--app-height);
-      width: 100vw;
+      width: 100%;
       overflow: hidden;
       padding-left: var(--safe-left);
       padding-right: var(--safe-right);
@@ -820,7 +828,13 @@
     }
     .col-handle.left { left: -9px; }
     .col-handle.right { right: -9px; }
-    @media (max-width: 520px) { .col-handle { display: none; } }
+    @media (max-width: 520px) {
+      .col-handle { display: none; }
+      .column-shell {
+        border-left-color: transparent !important;
+        border-right-color: transparent !important;
+      }
+    }
 
     .editor-textarea {
       width: 100%;
@@ -844,7 +858,9 @@
       position: relative;
       z-index: 3;
     }
-    @media (max-width: 480px) { .editor-textarea { padding-left: 14px; padding-right: 14px; } }
+    @media (max-width: 480px) {
+      .editor-textarea { padding-left: 20px; padding-right: 16px; }
+    }
     .editor-textarea::placeholder { color: var(--fg-muted); opacity: 0.45; }
     .editor-textarea::selection { background: var(--selection); }
     .editor-textarea::-webkit-scrollbar { width: 5px; }
@@ -933,6 +949,14 @@
       user-select: none;
       gap: 10px;
       overflow: hidden;
+    }
+    body.kb-open .statusbar {
+      min-height: 28px;
+      padding-bottom: 0;
+    }
+    body.kb-open .topbar {
+      padding-top: 0;
+      min-height: 44px;
     }
     .status-group { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
     .status-dot {
@@ -1738,17 +1762,33 @@
     document.getElementById('statusbar').addEventListener('pointerdown', wakeChrome);
 
     // =========================================================
-    // VIEWPORT HEIGHT (iOS / Android Keyboard Sync)
+    // VIEWPORT HEIGHT & OFFSET LOCK (Fixes iOS Safari Keyboard Shift!)
     // =========================================================
     function syncViewportHeight() {
-      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      document.documentElement.style.setProperty('--app-height', `${Math.round(h)}px`);
+      const vv = window.visualViewport;
+      if (vv) {
+        const h = Math.round(vv.height);
+        const top = Math.max(0, Math.round(vv.offsetTop));
+        const kbOpen = vv.height < window.innerHeight - 120;
+        document.body.classList.toggle('kb-open', kbOpen);
+        appRoot.style.top = `${top}px`;
+        appRoot.style.height = `${h}px`;
+        document.documentElement.style.setProperty('--app-height', `${h}px`);
+      } else {
+        document.body.classList.remove('kb-open');
+        appRoot.style.top = '0px';
+        appRoot.style.height = `${window.innerHeight}px`;
+        document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
+      }
       updateTypewriterPadding();
       if (state.prefs.typewriter) {
         requestAnimationFrame(() => scrollCaretToCenter(state.activePaneIndex, false));
       }
     }
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
     window.addEventListener('resize', syncViewportHeight);
 
     // =========================================================
@@ -2427,12 +2467,13 @@
       });
     }
 
-    function getCaretPixelY(textarea) {
+    function getCaretCenterY(textarea) {
       const cs = window.getComputedStyle(textarea);
       mirrorDiv.style.width = `${textarea.clientWidth}px`;
       mirrorDiv.style.fontFamily = cs.fontFamily;
       mirrorDiv.style.fontSize = cs.fontSize;
       mirrorDiv.style.lineHeight = cs.lineHeight;
+      mirrorDiv.style.letterSpacing = cs.letterSpacing;
       mirrorDiv.style.paddingTop = cs.paddingTop;
       mirrorDiv.style.paddingRight = cs.paddingRight;
       mirrorDiv.style.paddingBottom = cs.paddingBottom;
@@ -2447,15 +2488,16 @@
       marker.textContent = before.endsWith('\n') || before.length === 0 ? '\u00a0' : '\u200b';
       mirrorDiv.appendChild(marker);
 
-      const lineH = parseFloat(cs.lineHeight) || (state.prefs.fontSize * state.prefs.lineHeight);
-      return { y: marker.offsetTop, lineHeight: lineH };
+      const mirrorRect = mirrorDiv.getBoundingClientRect();
+      const markerRect = marker.getBoundingClientRect();
+      return (markerRect.top - mirrorRect.top) + (markerRect.height / 2);
     }
 
     function scrollCaretToCenter(paneIdx, smooth = false) {
       if (!state.prefs.typewriter || state.preview[paneIdx]) return;
       const ta = paneEls[paneIdx].textarea;
-      const { y, lineHeight } = getCaretPixelY(ta);
-      const target = Math.max(0, y - (ta.clientHeight / 2) + (lineHeight / 2));
+      const centerY = getCaretCenterY(ta);
+      const target = Math.max(0, centerY - (ta.clientHeight / 2));
       if (smooth) ta.scrollTo({ top: target, behavior: 'smooth' });
       else ta.scrollTop = target;
     }
@@ -2508,7 +2550,10 @@
       topFilePath.textContent = path ? `/${state.vaultName}/${path}` : `/${state.vaultName}/(새 노트)`;
       const noSpace = text.replace(/\s/g, '').length;
       const readMin = Math.max(1, Math.round(noSpace / 450));
-      statusStatsEl.textContent = `${noSpace}자(전체 ${text.length}) · 약 ${readMin}분`;
+      const compact = window.innerWidth <= 520;
+      statusStatsEl.textContent = compact
+        ? `${noSpace}자 · ${readMin}분`
+        : `${noSpace}자(전체 ${text.length}) · 약 ${readMin}분`;
 
       const pos = ta.selectionStart || 0;
       const lines = text.slice(0, pos).split('\n');
@@ -2621,7 +2666,14 @@
       dom.root.addEventListener('pointerdown', () => setActivePane(idx));
       ta.addEventListener('focus', () => {
         setActivePane(idx);
-        if (state.prefs.typewriter) setTimeout(() => scrollCaretToCenter(idx, false), 60);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          syncViewportHeight();
+        }, 80);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          syncViewportHeight();
+        }, 300);
       });
 
       ta.addEventListener('input', () => {
